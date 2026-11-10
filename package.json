@@ -6,10 +6,12 @@
   "description": "SPD Space Desk — Singha Complex promotional space rental system",
   "scripts": {
     "dev": "vercel dev",
-    "check": "node --check api/_lib/*.js && node --check api/auth/member/*.js && node --check api/*.js"
+    "check": "find api -name '*.js' -print0 | xargs -0 -n1 node --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

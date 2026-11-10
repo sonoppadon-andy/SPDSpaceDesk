@@ -4,29 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPD Space Desk</title>
-<!-- Scaffold page: the full application UI will be ported here in a later step. -->
 <style>
   body{font-family:system-ui,"Sarabun",sans-serif;background:#f6f7f9;margin:0;color:#1d2430}
-  main{max-width:420px;margin:60px auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px}
-  input,button{width:100%;padding:10px;margin-top:10px;font:inherit;border-radius:8px;border:1px solid #d1d5db}
+  main{max-width:440px;margin:48px auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px}
+  h2{margin:0 0 12px;font-size:20px} h3{margin:20px 0 8px;font-size:16px}
+  label{display:block;font-size:13px;font-weight:600;margin-top:10px}
+  input,button{width:100%;padding:10px;margin-top:6px;font:inherit;border-radius:8px;border:1px solid #d1d5db;box-sizing:border-box}
   button{background:#1f4e5f;color:#fff;border:0;cursor:pointer}
-  .msg{font-size:13px;color:#6b7280;margin-top:12px;min-height:18px}
+  button.ghost{background:#fff;color:#1f4e5f;border:1px solid #1f4e5f}
+  .check{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:8px}
+  .check input{width:auto;margin-top:3px}
+  .msg{font-size:13px;color:#6b7280;margin-top:12px;min-height:18px;white-space:pre-line}
+  .box{margin-top:12px}
+  hr{border:0;border-top:1px solid #e5e7eb;margin:20px 0}
 </style>
 </head>
 <body>
 <main>
-  <h2>เข้าสู่ระบบสมาชิก</h2>
+  <h2>SPD Space Desk</h2>
+  <p style="font-size:13px;color:#6b7280;margin:0">ระบบเช่าพื้นที่โปรโมชั่น Singha Complex</p>
+
+  <!-- MEMBER SIGN-IN -->
+  <h3>เข้าสู่ระบบสมาชิก</h3>
   <div id="step-email">
-    <input id="email" type="email" placeholder="อีเมลที่ลงทะเบียน">
+    <label>อีเมลที่ลงทะเบียน</label>
+    <input id="email" type="email" placeholder="name@company.co.th">
+    <div class="box" id="cf-login"></div>
     <button id="send">ส่งรหัส OTP</button>
   </div>
   <div id="step-otp" hidden>
-    <input id="code" inputmode="numeric" maxlength="6" placeholder="รหัส OTP 6 หลัก">
+    <label>รหัส OTP 6 หลัก</label>
+    <input id="code" inputmode="numeric" maxlength="6">
     <button id="verify">เข้าสู่ระบบ</button>
   </div>
+
   <hr>
-  <h3>เจ้าหน้าที่ / Staff</h3>
-  <button id="staff">Sign in with Microsoft</button>
+
+  <!-- MEMBER REGISTRATION -->
+  <button id="toggle-register" class="ghost" type="button">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+  <div id="register" hidden>
+    <h3>สมัครสมาชิกใหม่</h3>
+    <label>ชื่อบริษัท <span style="color:#dc2626">*</span></label>
+    <input id="r_company">
+    <label>ที่อยู่ <span style="color:#dc2626">*</span></label>
+    <input id="r_address">
+    <label>โทรศัพท์ <span style="color:#dc2626">*</span></label>
+    <input id="r_phone" inputmode="tel" placeholder="0xxxxxxxxx">
+    <label>อีเมล <span style="color:#dc2626">*</span></label>
+    <input id="r_email" type="email">
+    <label>เลขผู้เสียภาษี 13 หลัก <span style="color:#dc2626">*</span></label>
+    <input id="r_taxid" inputmode="numeric" maxlength="13">
+    <label class="check"><input type="checkbox" id="r_doc"> ยืนยันว่าได้เตรียมเอกสารสัญญาครบแล้ว</label>
+    <div class="box" id="cf-register"></div>
+    <button id="submit-register">ส่งใบสมัคร</button>
+  </div>
+
+  <hr>
+
+  <!-- STAFF -->
+  <h3>เจ้าหน้าที่</h3>
+  <button id="staff" class="ghost" type="button">Sign in with Microsoft</button>
+
   <div class="msg" id="msg"></div>
 </main>
 
@@ -34,52 +72,100 @@
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
   const $ = (id) => document.getElementById(id);
-  let sb = null, email = "";
+  const say = (t) => { $("msg").textContent = t; };
+  let sb = null, cfg = null, email = "";
+  const widgets = {}; // name -> widget id
 
-  async function boot() {
-    const cfg = await (await fetch("/api/config")).json();
-    sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
+  // Turnstile: render only when the site key is configured.
+  function mountTurnstile(boxId, name) {
+    if (!cfg.turnstileSiteKey) return;
+    const render = () => {
+      widgets[name] = window.turnstile.render("#" + boxId, { sitekey: cfg.turnstileSiteKey });
+    };
+    if (window.turnstile) return render();
+    window.spdTsReady = render;
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=spdTsReady&render=explicit";
+    s.async = true;
+    document.head.appendChild(s);
   }
+  function tokenFor(name) {
+    if (!cfg.turnstileSiteKey) return "";
+    return window.turnstile && widgets[name] !== undefined ? window.turnstile.getResponse(widgets[name]) : "";
+  }
+  function resetTurnstile(name) {
+    if (window.turnstile && widgets[name] !== undefined) window.turnstile.reset(widgets[name]);
+  }
+
+  async function post(path, body) {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let data = {}; try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  const ERR = {
+    captcha_failed: "กรุณายืนยันว่าไม่ใช่โปรแกรมอัตโนมัติ แล้วลองใหม่",
+    company_name_required: "กรุณากรอกชื่อบริษัท",
+    address_required: "กรุณากรอกที่อยู่",
+    phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง",
+    email_invalid: "อีเมลไม่ถูกต้อง",
+    tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
+    already_registered: "อีเมลนี้มีใบสมัครที่กำลังดำเนินการอยู่",
+    server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
+  };
 
   $("send").onclick = async () => {
     email = $("email").value.trim();
-    $("msg").textContent = "กำลังส่ง...";
-    // Turnstile token: wire the widget here once TURNSTILE_SITE_KEY is set.
-    const res = await fetch("/api/auth/member/request-otp", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, turnstileToken: "" }),
-    });
-    const data = await res.json();
-    if (!res.ok) { $("msg").textContent = "ไม่สามารถส่งรหัสได้ กรุณาลองใหม่"; return; }
+    const r = await post("/api/auth/member/request-otp", { email, turnstileToken: tokenFor("login") });
+    if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งรหัสได้"); }
     $("step-email").hidden = true; $("step-otp").hidden = false;
-    $("msg").textContent = data.message;
+    say(r.data.message);
   };
 
   $("verify").onclick = async () => {
-    const res = await fetch("/api/auth/member/verify-otp", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: $("code").value.trim() }),
+    const r = await post("/api/auth/member/verify-otp", { email, code: $("code").value.trim() });
+    if (!r.ok) return say("รหัสไม่ถูกต้องหรือหมดอายุ");
+    const { error } = await sb.auth.verifyOtp({ token_hash: r.data.token_hash, type: r.data.type });
+    say(error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ");
+  };
+
+  $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
+
+  $("submit-register").onclick = async () => {
+    const r = await post("/api/member/register", {
+      companyName: $("r_company").value,
+      address: $("r_address").value,
+      phone: $("r_phone").value,
+      email: $("r_email").value,
+      taxId: $("r_taxid").value,
+      docChecklist: { contractDocsReady: $("r_doc").checked },
+      turnstileToken: tokenFor("register"),
     });
-    const data = await res.json();
-    if (!res.ok) { $("msg").textContent = "รหัสไม่ถูกต้องหรือหมดอายุ"; return; }
-    const { error } = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: data.type });
-    $("msg").textContent = error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ";
+    if (r.ok) return say("ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + r.data.refCode + "\nฝ่ายการตลาดจะแจ้งผลทางอีเมล");
+    if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"));
+    resetTurnstile("register");
+    say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้");
   };
 
-  $("staff").onclick = async () => {
-    await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
-  };
+  $("staff").onclick = () =>
+    sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
 
-  // After Microsoft sign-in, confirm staff role on the server.
   async function checkStaff() {
     const { data } = await sb.auth.getSession();
     if (!data.session) return;
     const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
     const body = await res.json();
-    $("msg").textContent = res.ok ? "เจ้าหน้าที่: " + body.role : "ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่";
+    say(res.ok ? "เจ้าหน้าที่: " + body.role : "บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่");
   }
 
-  boot().then(checkStaff);
+  async function boot() {
+    cfg = await (await fetch("/api/config")).json();
+    sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
+    mountTurnstile("cf-login", "login");
+    mountTurnstile("cf-register", "register");
+    checkStaff();
+  }
+  boot();
 </script>
 </body>
 </html>
