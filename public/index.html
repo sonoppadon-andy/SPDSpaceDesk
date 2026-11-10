@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPD Space Desk</title>
+<!-- Scaffold page: the full application UI will be ported here in a later step. -->
+<style>
+  body{font-family:system-ui,"Sarabun",sans-serif;background:#f6f7f9;margin:0;color:#1d2430}
+  main{max-width:420px;margin:60px auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px}
+  input,button{width:100%;padding:10px;margin-top:10px;font:inherit;border-radius:8px;border:1px solid #d1d5db}
+  button{background:#1f4e5f;color:#fff;border:0;cursor:pointer}
+  .msg{font-size:13px;color:#6b7280;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<main>
+  <h2>เข้าสู่ระบบสมาชิก</h2>
+  <div id="step-email">
+    <input id="email" type="email" placeholder="อีเมลที่ลงทะเบียน">
+    <button id="send">ส่งรหัส OTP</button>
+  </div>
+  <div id="step-otp" hidden>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="รหัส OTP 6 หลัก">
+    <button id="verify">เข้าสู่ระบบ</button>
+  </div>
+  <hr>
+  <h3>เจ้าหน้าที่ / Staff</h3>
+  <button id="staff">Sign in with Microsoft</button>
+  <div class="msg" id="msg"></div>
+</main>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+  const $ = (id) => document.getElementById(id);
+  let sb = null, email = "";
+
+  async function boot() {
+    const cfg = await (await fetch("/api/config")).json();
+    sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
+  }
+
+  $("send").onclick = async () => {
+    email = $("email").value.trim();
+    $("msg").textContent = "กำลังส่ง...";
+    // Turnstile token: wire the widget here once TURNSTILE_SITE_KEY is set.
+    const res = await fetch("/api/auth/member/request-otp", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, turnstileToken: "" }),
+    });
+    const data = await res.json();
+    if (!res.ok) { $("msg").textContent = "ไม่สามารถส่งรหัสได้ กรุณาลองใหม่"; return; }
+    $("step-email").hidden = true; $("step-otp").hidden = false;
+    $("msg").textContent = data.message;
+  };
+
+  $("verify").onclick = async () => {
+    const res = await fetch("/api/auth/member/verify-otp", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, code: $("code").value.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) { $("msg").textContent = "รหัสไม่ถูกต้องหรือหมดอายุ"; return; }
+    const { error } = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: data.type });
+    $("msg").textContent = error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ";
+  };
+
+  $("staff").onclick = async () => {
+    await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
+  };
+
+  // After Microsoft sign-in, confirm staff role on the server.
+  async function checkStaff() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return;
+    const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
+    const body = await res.json();
+    $("msg").textContent = res.ok ? "เจ้าหน้าที่: " + body.role : "ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่";
+  }
+
+  boot().then(checkStaff);
+</script>
+</body>
+</html>

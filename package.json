@@ -1,0 +1,15 @@
+{
+  "name": "spd-space-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SPD Space Desk — Singha Complex promotional space rental system",
+  "scripts": {
+    "dev": "vercel dev",
+    "check": "node --check api/_lib/*.js && node --check api/auth/member/*.js && node --check api/*.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "engines": { "node": ">=20" }
+}
