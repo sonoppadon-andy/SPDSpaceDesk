@@ -100,7 +100,7 @@
       ["คำขอของฉัน", "ติดตามสถานะ", "my-requests"]
     ], note: "ทุกการเปลี่ยนแปลงของแอดมินจะรอ Manager Admin อนุมัติก่อนมีผล และแอดมินไม่สามารถเห็นข้อมูลการจองได้" },
     marketing: { th: "การตลาด", items: [
-      ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", null],
+      ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", "members"],
       ["คำขอจองพื้นที่", "ปรับพื้นที่ วัน และส่วนลด", null],
       ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
       ["การชำระเงิน", "", null],
@@ -300,7 +300,42 @@
     return wrap;
   }
 
+  function panelMembers() {
+    const wrap = el("div", { class: "block" });
+    const msg = el("div", { class: "msg" });
+    async function load() {
+      const r = await api("/api/marketing/members");
+      if (!r.ok) return say(msg, false, errText(r));
+      const items = r.data.members.map((m) => {
+        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อส่งกลับหรือไม่อนุมัติ)" });
+        return el("div", { class: "req" },
+          el("p", null, el("b", { text: m.company_name }), "  ", el("span", { class: "tag " + (m.status === "needs_fix" ? "pending-tag" : ""), text: m.status === "needs_fix" ? "รอแก้ไข" : "รอตรวจ" })),
+          el("p", { text: "รหัสอ้างอิง " + m.ref_code + " · ส่งเมื่อ " + fmt(m.created_at) }),
+          el("p", { text: "อีเมล " + m.email + " · โทร " + m.phone }),
+          el("p", { text: "ที่อยู่ " + m.address }),
+          el("p", { text: "เลขผู้เสียภาษี " + m.tax_id }),
+          m.review_note ? el("p", { text: "หมายเหตุครั้งก่อน: " + m.review_note }) : "",
+          el("div", { class: "row" },
+            el("button", { class: "primary", type: "button", onclick: () => review(m.id, "approve", note.value) }, "อนุมัติ"),
+            el("button", { class: "ghost", type: "button", onclick: () => review(m.id, "return", note.value) }, "ส่งกลับให้แก้ไข"),
+            el("button", { class: "ghost", type: "button", onclick: () => review(m.id, "reject", note.value) }, "ไม่อนุมัติ"),
+            note));
+      });
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีใบสมัครรอตรวจ" })]));
+    }
+    async function review(memberId, action, note) {
+      const r = await api("/api/marketing/review", { method: "POST", body: { memberId, action, note } });
+      if (!r.ok) return say(msg, false, errText(r));
+      const mailNote = r.data.mail === "failed" ? " (ส่งอีเมลแจ้งผู้สมัครไม่สำเร็จ ต้องแจ้งเองทางอื่น)" : "";
+      say(msg, true, "บันทึกผลแล้ว" + mailNote);
+      load();
+    }
+    load();
+    return wrap;
+  }
+
   const PANELS = {
+    "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
     "users": () => ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี ต้องได้รับอนุมัติจาก Manager Admin", panelUsers()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
     "my-requests": () => ["คำขอของฉัน", "ติดตามสถานะคำขอทั้งหมดที่คุณส่ง", panelMyRequests()],
