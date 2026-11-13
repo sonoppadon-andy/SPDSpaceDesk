@@ -6,6 +6,7 @@ import { adminClient } from "../_lib/supabase.js";
 import { verifyTurnstile } from "../_lib/turnstile.js";
 import { sendMail } from "../_lib/mail.js";
 import { json, requirePost } from "../_lib/http.js";
+import { getMaintenance } from "../_lib/maintenance.js";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
@@ -34,6 +35,7 @@ function validate(b) {
 
 export default async function handler(req, res) {
   if (!requirePost(req, res)) return;
+  if ((await getMaintenance()).enabled) return json(res, 503, { error: "maintenance" });
 
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim();
   if (!(await verifyTurnstile(String(req.body?.turnstileToken || ""), ip))) {

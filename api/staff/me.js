@@ -6,6 +6,7 @@
 import { adminClient } from "../_lib/supabase.js";
 import { getAuthUser } from "../_lib/auth.js";
 import { json } from "../_lib/http.js";
+import { getMaintenance } from "../_lib/maintenance.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return json(res, 405, { error: "method_not_allowed" });
@@ -27,6 +28,10 @@ export default async function handler(req, res) {
     .maybeSingle();
 
   if (!staff || !staff.active) return json(res, 403, { error: "not_staff" });
+  if (!["admin", "manager_admin"].includes(staff.role)) {
+    const m = await getMaintenance(db);
+    if (m.enabled) return json(res, 503, { error: "maintenance", message_th: m.message_th, message_en: m.message_en });
+  }
 
   if (staff.user_id && staff.user_id !== user.id) {
     // someone else is using this e-mail: refuse and do not rebind

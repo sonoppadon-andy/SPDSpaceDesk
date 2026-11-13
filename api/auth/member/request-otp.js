@@ -6,11 +6,13 @@ import { verifyTurnstile } from "../../_lib/turnstile.js";
 import { generateCode, hashCode, OTP_TTL_MS, OTP_RESEND_COOLDOWN_MS } from "../../_lib/otp.js";
 import { sendMail } from "../../_lib/mail.js";
 import { json, requirePost } from "../../_lib/http.js";
+import { getMaintenance } from "../../_lib/maintenance.js";
 
 const GENERIC = { ok: true, message: "หากอีเมลนี้ลงทะเบียนไว้ ระบบได้ส่งรหัส OTP แล้ว / If registered, an OTP has been sent." };
 
 export default async function handler(req, res) {
   if (!requirePost(req, res)) return;
+  if ((await getMaintenance()).enabled) return json(res, 503, { error: "maintenance" });
   const email = String(req.body?.email || "").trim().toLowerCase();
   const token = String(req.body?.turnstileToken || "");
   if (!email || !email.includes("@")) return json(res, 400, { error: "invalid_email" });

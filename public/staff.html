@@ -5,27 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เจ้าหน้าที่ · SPD Space Desk</title>
 <style>
-  :root{--ink:#171A1F;--muted:#666D78;--page:#F3F3F0;--paper:#FFFFFF;--line:#D5D7D2;--accent:#1F5C4A}
+  :root{--ink:#171A1F;--muted:#666D78;--page:#F3F3F0;--paper:#FFFFFF;--line:#D5D7D2;--accent:#1F5C4A;--warn:#8A5A12;--bad:#8C2F2F}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,"Sarabun",sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.6}
   header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--paper)}
   .brand{font-weight:600}
   .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-  button.out{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer;color:var(--ink)}
-  button.out:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button{font:inherit;cursor:pointer;border-radius:6px}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .out{background:none;border:1px solid var(--line);padding:8px 12px;color:var(--ink)}
+  .primary{background:var(--accent);color:#fff;border:0;padding:10px 16px}
+  .ghost{background:none;border:1px solid var(--line);padding:8px 12px;color:var(--ink)}
   .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 65px)}
   nav{border-right:1px solid var(--line);padding:20px 12px;background:var(--paper)}
   nav h2{font-size:12px;font-weight:400;color:var(--muted);margin:0 8px 10px}
   nav ul{list-style:none;margin:0;padding:0}
-  nav li{padding:9px 10px;border-radius:6px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+  nav li{padding:9px 10px;border-radius:6px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+  nav li:hover{background:var(--page)}
   nav li.on{box-shadow:inset 3px 0 0 var(--accent);background:var(--page);font-weight:600}
   nav li span{font-size:12px;color:var(--muted);white-space:nowrap}
-  main{padding:28px 32px}
+  main{padding:28px 32px;min-width:0}
   h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em}
-  .role{color:var(--muted);margin:0 0 24px}
-  .pending{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);max-width:60ch}
-  .pending b{color:var(--ink);font-weight:600}
-  @media (max-width:720px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px}}
+  .sub{color:var(--muted);margin:0 0 20px}
+  h3{font-size:16px;font-weight:600;margin:0 0 8px}
+  .block{border-top:1px solid var(--line);padding:16px 0}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  input[type=text],input[type=email],select,textarea{width:100%;max-width:520px;padding:9px 10px;border:1px solid #BFC2BC;border-radius:6px;background:#fff;font:inherit;color:var(--ink)}
+  textarea{min-height:72px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .msg{font-size:14px;margin-top:10px;min-height:20px}
+  .msg.ok{color:var(--accent)} .msg.err{color:var(--bad)}
+  table{border-collapse:collapse;width:100%;max-width:860px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  th{color:var(--muted);font-weight:400}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .pending-tag{color:var(--warn);border-color:var(--warn)}
+  .ok-tag{color:var(--accent);border-color:var(--accent)}
+  .bad-tag{color:var(--bad);border-color:var(--bad)}
+  .diff{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:860px;margin-top:10px}
+  .diff div{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px}
+  .diff b{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-bottom:6px}
+  pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+  .req{padding:14px 0;border-top:1px solid var(--line);max-width:860px}
+  .req p{margin:4px 0;font-size:14px}
+  .note{color:var(--muted);font-size:14px;max-width:60ch}
+  .check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+  @media (max-width:720px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px}.diff{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -41,76 +66,284 @@
   </nav>
   <main>
     <h1 id="title">กำลังโหลด</h1>
-    <p class="role" id="sub"></p>
-    <div class="pending" id="note"></div>
+    <p class="sub" id="sub"></p>
+    <div id="panel"></div>
+    <p class="note" id="note" style="margin-top:24px"></p>
   </main>
 </div>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-  // เมนูตามบทบาทในเอกสารขั้นตอนการทำงาน (ยังไม่เชื่อมต่อ API ของแต่ละเมนู)
+  const KIND_TH = { maintenance: "ปิดหรือเปิดระบบ", staff_create: "เพิ่มเจ้าหน้าที่", user_suspend: "ระงับบัญชี" };
+  const STATUS = {
+    pending: ["รอดำเนินการ", "pending-tag"], approved: ["อนุมัติแล้ว", "ok-tag"],
+    rejected: ["ไม่อนุมัติ", "bad-tag"], cancelled: ["ยกเลิกแล้ว", ""], failed: ["ไม่สำเร็จ", "bad-tag"]
+  };
+  const ERR = {
+    message_th_required: "กรุณากรอกข้อความแจ้งผู้ใช้ (ภาษาไทย)", reason_required: "กรุณาระบุเหตุผล",
+    email_domain_not_allowed: "อีเมลต้องเป็นโดเมน @singhaestate.co.th", role_invalid: "บทบาทไม่ถูกต้อง",
+    display_name_required: "กรุณากรอกชื่อที่แสดง", email_invalid: "อีเมลไม่ถูกต้อง", target_invalid: "กรุณาเลือกประเภทบัญชี",
+    not_found: "ไม่พบข้อมูลนี้ในระบบ", already_exists: "มีอีเมลนี้ในระบบแล้ว", note_required: "กรุณาระบุเหตุผลเมื่อไม่อนุมัติ",
+    self_approval_forbidden: "ไม่สามารถอนุมัติคำขอที่ตนเองส่งได้", data_changed: "ข้อมูลเปลี่ยนไปหลังส่งคำขอ ต้องส่งคำขอใหม่",
+    not_pending: "คำขอนี้ดำเนินการไปแล้ว", not_cancellable: "ยกเลิกได้เฉพาะคำขอที่ยังรอดำเนินการ",
+    maintenance: "ระบบปิดปรับปรุงอยู่ในขณะนี้", server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่"
+  };
   const ROLES = {
     admin: { th: "แอดมิน", items: [
-      ["ผู้ใช้งาน", "ขอ สร้าง แก้ไข หรือระงับผู้ใช้"],
-      ["Price List", "ขอเพิ่มหรือแก้ไขรายปี"],
-      ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่"],
-      ["รหัสรายได้และส่วนลด", "ขอแก้ไข"],
-      ["เอกสารอ้างอิง", "ขอแก้ไข"],
-      ["ปิดหรือเปิดระบบ", "ขอปรับปรุงระบบ"],
-      ["คำขอของฉัน", "ติดตามคำขอที่รอ Manager Admin"]
-    ], note: "บทบาทแอดมินทุกการเปลี่ยนแปลงจะเป็นคำขอรอ Manager Admin อนุมัติ และไม่สามารถเห็นข้อมูลการจองได้" },
+      ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี", "users"],
+      ["Price List", "ขอเพิ่มหรือแก้ไขรายปี", null],
+      ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่", null],
+      ["รหัสรายได้และส่วนลด", "ขอแก้ไข", null],
+      ["เอกสารอ้างอิง", "ขอแก้ไข", null],
+      ["ปิดหรือเปิดระบบ", "ขอปรับปรุงระบบ", "maintenance"],
+      ["คำขอของฉัน", "ติดตามสถานะ", "my-requests"]
+    ], note: "ทุกการเปลี่ยนแปลงของแอดมินจะรอ Manager Admin อนุมัติก่อนมีผล และแอดมินไม่สามารถเห็นข้อมูลการจองได้" },
     marketing: { th: "การตลาด", items: [
-      ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข"],
-      ["คำขอจองพื้นที่", "ปรับพื้นที่ วัน และส่วนลด"],
-      ["ใบเสนอราคาและใบแจ้งหนี้", "แนบใบที่ลงนาม และออกใบแจ้งหนี้"],
-      ["การชำระเงิน", "ตรวจหลักฐานและยืนยันการจอง"],
-      ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน"],
-      ["Dashboard", "ภาพรวม"]
+      ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", null],
+      ["คำขอจองพื้นที่", "ปรับพื้นที่ วัน และส่วนลด", null],
+      ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
+      ["การชำระเงิน", "", null],
+      ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน", null],
+      ["Dashboard", "ภาพรวม", null]
     ] },
     reviewer: { th: "ผู้ตรวจสอบ", items: [
-      ["คำขอรอตรวจ", "ตรวจราคา วัน และเอกสาร"],
-      ["Dashboard", "ภาพรวม"]
+      ["คำขอรอตรวจ", "", null], ["Dashboard", "ภาพรวม", null]
     ], note: "ความเห็นของผู้ตรวจสอบไม่แสดงให้สมาชิก" },
     executive: { th: "ผู้บริหารอาคาร", items: [
-      ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติ"],
-      ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่"],
-      ["Dashboard", "ภาพรวม"]
+      ["คำขอรออนุมัติ", "", null], ["ส่งออกรายงาน Excel", "", null], ["Dashboard", "ภาพรวม", null]
     ] },
     manager_admin: { th: "Manager Admin", items: [
-      ["คำขอจากแอดมิน", "เปรียบเทียบข้อมูลเดิมและใหม่"],
-      ["อนุมัติหรือปฏิเสธ", "เมื่ออนุมัติ ระบบจะเปลี่ยนค่าจริง"]
-    ] }
+      ["คำขอจากแอดมิน", "อนุมัติหรือปฏิเสธ", "pending"],
+      ["ประวัติการตัดสินใจ", "", "history"]
+    ], note: "ข้อมูลเดิมและข้อมูลใหม่แสดงเทียบกันก่อนทุกการอนุมัติ" }
   };
 
   const $ = (id) => document.getElementById(id);
-  let sb = null, token = null;
+  let sb = null, me = null, current = null;
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in (props || {})) {
+      if (k === "class") n.className = props[k];
+      else if (k === "text") n.textContent = props[k];
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+      else n.setAttribute(k, props[k]);
+    }
+    for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return n;
+  }
+
+  async function api(path, opts = {}) {
+    const { data: s } = await sb.auth.getSession();
+    const token = s.session?.access_token || "";
+    const res = await fetch(path, {
+      method: opts.method || "GET",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    let data = {}; try { data = await res.json(); } catch (_) {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  function say(node, ok, text) {
+    node.className = "msg " + (ok ? "ok" : "err");
+    node.textContent = text;
+  }
+  const errText = (r) => ERR[r.data?.error] || r.data?.message_th || "เกิดข้อผิดพลาด (" + r.status + ")";
+  const fmt = (s) => s ? new Date(s).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "-";
+
+  function setPanel(title, sub, node) {
+    $("title").textContent = title;
+    $("sub").textContent = sub || "";
+    $("panel").replaceChildren(node);
+  }
+
+  function renderMenu(role, key) {
+    const list = $("menu");
+    list.replaceChildren(...role.items.map(([label, desc, k]) => {
+      const li = el("li", { class: k && k === key ? "on" : "", onclick: () => k && openPanel(k, label, desc) },
+        el("div", { text: label }),
+        el("span", { text: k ? "" : "เร็วๆ นี้" }));
+      return li;
+    }));
+  }
+
+  // ----- Panels -----
+  function panelMyRequests() {
+    const box = el("div", { class: "block" });
+    const table = el("table");
+    const msg = el("div", { class: "msg" });
+    box.append(table, msg);
+    async function load() {
+      const r = await api("/api/admin/changes");
+      if (!r.ok) return say(msg, false, errText(r));
+      const rows = r.data.requests.map((q) => {
+        const [st, cls] = STATUS[q.status] || [q.status, ""];
+        const cancel = q.status === "pending"
+          ? el("button", { class: "ghost", type: "button", onclick: async () => {
+              const c = await api("/api/admin/changes/cancel", { method: "POST", body: { id: q.id } });
+              say(msg, c.ok, c.ok ? "ยกเลิกคำขอแล้ว" : errText(c)); if (c.ok) load();
+            } }, "ยกเลิก")
+          : "";
+        return el("tr", null,
+          el("td", { text: fmt(q.created_at) }),
+          el("td", { text: KIND_TH[q.kind] || q.kind }),
+          el("td", null, el("span", { class: "tag " + cls, text: st })),
+          el("td", { text: q.reason }),
+          el("td", { text: q.decided_note || "" }),
+          el("td", null, cancel));
+      });
+      table.replaceChildren(
+        el("tr", null, ...["วันที่ส่ง", "ประเภท", "สถานะ", "เหตุผล", "หมายเหตุผู้อนุมัติ", ""].map((h) => el("th", { text: h }))),
+        ...rows);
+      if (!rows.length) msg.textContent = "ยังไม่มีคำขอ";
+    }
+    load();
+    return box;
+  }
+
+  function panelUsers() {
+    const wrap = el("div");
+    const msg1 = el("div", { class: "msg" }), msg2 = el("div", { class: "msg" });
+
+    const createEmail = el("input", { type: "email", placeholder: "name@singhaestate.co.th" });
+    const createRole = el("select", null, ...["marketing", "reviewer", "executive", "admin"].map((v) => el("option", { value: v, text: v })));
+    const createName = el("input", { type: "text" });
+    const createReason = el("textarea");
+    const createBtn = el("button", { class: "primary", type: "button", onclick: async () => {
+      const r = await api("/api/admin/changes", { method: "POST", body: {
+        kind: "staff_create", payload: { email: createEmail.value, role: createRole.value, display_name: createName.value }, reason: createReason.value } });
+      say(msg1, r.ok, r.ok ? "ส่งคำขอแล้ว รอ Manager Admin อนุมัติ" : errText(r));
+    } }, "ส่งคำขอเพิ่มเจ้าหน้าที่");
+
+    const susTarget = el("select", null, el("option", { value: "staff", text: "เจ้าหน้าที่" }), el("option", { value: "member", text: "สมาชิก" }));
+    const susEmail = el("input", { type: "email" });
+    const susReason = el("textarea");
+    const susBtn = el("button", { class: "primary", type: "button", onclick: async () => {
+      const r = await api("/api/admin/changes", { method: "POST", body: {
+        kind: "user_suspend", payload: { target: susTarget.value, email: susEmail.value }, reason: susReason.value } });
+      say(msg2, r.ok, r.ok ? "ส่งคำขอระงับบัญชีแล้ว รอ Manager Admin อนุมัติ" : errText(r));
+    } }, "ส่งคำขอระงับบัญชี");
+
+    wrap.append(
+      el("div", { class: "block" }, el("h3", { text: "เพิ่มเจ้าหน้าที่" }),
+        el("label", { text: "อีเมล" }), createEmail,
+        el("label", { text: "บทบาท" }), createRole,
+        el("label", { text: "ชื่อที่แสดง" }), createName,
+        el("label", { text: "เหตุผล" }), createReason,
+        el("div", { class: "row" }, createBtn), msg1),
+      el("div", { class: "block" }, el("h3", { text: "ระงับบัญชี" }),
+        el("p", { class: "note", text: "ระงับ ไม่ใช่ลบ ประวัติการจองยังอยู่" }),
+        el("label", { text: "ประเภทบัญชี" }), susTarget,
+        el("label", { text: "อีเมล" }), susEmail,
+        el("label", { text: "เหตุผล" }), susReason,
+        el("div", { class: "row" }, susBtn), msg2));
+    return wrap;
+  }
+
+  function panelMaintenance() {
+    const wrap = el("div", { class: "block" });
+    const status = el("p", { class: "note" });
+    const on = el("input", { type: "checkbox", id: "mOn" });
+    const th = el("textarea", { maxlength: "300" });
+    const en = el("textarea", { maxlength: "300" });
+    const reason = el("textarea");
+    const msg = el("div", { class: "msg" });
+    api("/api/system/maintenance").then((r) => {
+      if (!r.ok) return;
+      const m = r.data;
+      status.textContent = "สถานะปัจจุบัน: " + (m.enabled ? "ปิดปรับปรุงอยู่" : "เปิดให้ใช้งานปกติ");
+      on.checked = m.enabled; th.value = m.message_th; en.value = m.message_en;
+    });
+    wrap.append(status,
+      el("div", { class: "check" }, on, el("label", { for: "mOn", style: "margin:0;color:var(--ink)", text: "ปิดระบบเพื่อปรับปรุง" })),
+      el("label", { text: "ข้อความแจ้งผู้ใช้ (ไทย)" }), th,
+      el("label", { text: "ข้อความแจ้งผู้ใช้ (อังกฤษ)" }), en,
+      el("label", { text: "เหตุผล" }), reason,
+      el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
+        const r = await api("/api/admin/changes", { method: "POST", body: {
+          kind: "maintenance", payload: { enabled: on.checked, message_th: th.value, message_en: en.value }, reason: reason.value } });
+        say(msg, r.ok, r.ok ? "ส่งคำขอแล้ว รอ Manager Admin อนุมัติ" : errText(r));
+      } }, "ส่งคำขอ")), msg);
+    return wrap;
+  }
+
+  function panelPending(history) {
+    const wrap = el("div", { class: "block" });
+    const msg = el("div", { class: "msg" });
+    async function load() {
+      const r = await api(history ? "/api/manager/changes?status=approved" : "/api/manager/changes?status=pending");
+      if (!r.ok) return say(msg, false, errText(r));
+      const items = r.data.requests.map((q) => {
+        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อไม่อนุมัติ)" });
+        const [st, cls] = STATUS[q.status] || [q.status, ""];
+        const actions = history ? "" : el("div", { class: "row" },
+          el("button", { class: "primary", type: "button", onclick: () => decide(q.id, "approve", note.value) }, "อนุมัติ"),
+          el("button", { class: "ghost", type: "button", onclick: () => decide(q.id, "reject", note.value) }, "ไม่อนุมัติ"),
+          note);
+        return el("div", { class: "req" },
+          el("p", null, el("b", { text: KIND_TH[q.kind] || q.kind }), "  ", el("span", { class: "tag " + cls, text: st })),
+          el("p", { text: "ส่งโดย " + q.requester_email + " · " + fmt(q.created_at) }),
+          el("p", { text: "เหตุผล: " + q.reason }),
+          el("div", { class: "diff" },
+            el("div", null, el("b", { text: "ข้อมูลเดิม" }), el("pre", { text: JSON.stringify(q.old_data, null, 2) || "-" })),
+            el("div", null, el("b", { text: "ข้อมูลใหม่" }), el("pre", { text: JSON.stringify(q.payload, null, 2) }))),
+          q.decided_note ? el("p", { text: "หมายเหตุ: " + q.decided_note }) : "",
+          actions);
+      });
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: history ? "ยังไม่มีรายการที่อนุมัติ" : "ไม่มีคำขอรอดำเนินการ" })]));
+    }
+    async function decide(id, decision, note) {
+      const r = await api("/api/manager/changes/decide", { method: "POST", body: { id, decision, note } });
+      if (r.ok) return load();
+      say(msg, false, errText(r));
+    }
+    load();
+    return wrap;
+  }
+
+  const PANELS = {
+    "users": () => ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี ต้องได้รับอนุมัติจาก Manager Admin", panelUsers()],
+    "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
+    "my-requests": () => ["คำขอของฉัน", "ติดตามสถานะคำขอทั้งหมดที่คุณส่ง", panelMyRequests()],
+    "pending": () => ["คำขอจากแอดมิน", "ตรวจข้อมูลเดิมและข้อมูลใหม่ก่อนตัดสินใจ", panelPending(false)],
+    "history": () => ["ประวัติการอนุมัติ", "รายการที่อนุมัติแล้ว", panelPending(true)],
+  };
+
+  function openPanel(key, label, desc) {
+    const [title, sub, node] = PANELS[key]();
+    current = key;
+    renderMenu(ROLES[me.role], key);
+    setPanel(title, sub || desc, node);
+  }
+
+  function render() {
+    const role = ROLES[me.role];
+    if (!role) { $("title").textContent = "ไม่พบเมนูสำหรับบทบาทนี้"; return; }
+    $("roleLabel").textContent = role.th;
+    $("sub").textContent = "บทบาท: " + role.th + " · " + me.email;
+    $("note").textContent = role.note || "";
+    renderMenu(role, null);
+    const first = role.items.find((i) => i[2]);
+    if (first) openPanel(first[2], first[0], first[1]);
+    else { $("title").textContent = "สวัสดี " + (me.displayName || ""); $("panel").replaceChildren(el("p", { class: "note", text: "เมนูนี้ยังไม่เปิดใช้งาน" })); }
+    $("title").textContent = first ? $("title").textContent : $("title").textContent;
+  }
 
   async function boot() {
     const cfg = await (await fetch("/api/config")).json();
     sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
     const { data } = await sb.auth.getSession();
     if (!data.session) return location.replace("/");
-    token = data.session.access_token;
-    const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + token } });
-    if (!res.ok) return location.replace("/");
-    const me = await res.json();
-    render(me);
+    const r = await api("/api/staff/me");
+    if (!r.ok) {
+      if (r.data?.error === "maintenance") { $("title").textContent = "ระบบปิดปรับปรุง"; $("sub").textContent = r.data.message_th || ""; return; }
+      return location.replace("/");
+    }
+    me = r.data;
+    render();
   }
-
-  function render(me) {
-    const role = ROLES[me.role];
-    if (!role) { $("title").textContent = "ไม่พบเมนูสำหรับบทบาทนี้"; return; }
-    $("roleLabel").textContent = role.th;
-    $("title").textContent = "สวัสดี " + (me.displayName || "");
-    $("sub").textContent = "บทบาท: " + role.th + " · " + me.email;
-    $("menu").innerHTML = role.items.map((it, i) =>
-      '<li class="' + (i === 0 ? "on" : "") + '"><div>' + esc(it[0]) + '</div><span>เร็วๆ นี้</span></li>'
-    ).join("");
-    $("note").innerHTML = "<b>หน้านี้ยังเป็นโครงเมนู</b><br>" + esc(role.note || "ระบบจะเปิดใช้งานแต่ละเมนูตามลำดับขั้นตอนที่ได้รับอนุมัติ");
-  }
-
-  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
   $("logout").onclick = async () => { await sb.auth.signOut(); location.replace("/"); };
   boot();
