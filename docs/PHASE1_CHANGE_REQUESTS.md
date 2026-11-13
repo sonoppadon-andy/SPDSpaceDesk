@@ -34,3 +34,7 @@ Other kinds (price list, layouts, revenue codes, discounts, reference docs) retu
 
 ## Before testing the manager flow
 A manager_admin row must exist. It is inserted by SQL only, with a Sproperty or Singhaestate address, and the user must sign in once so `user_id` is bound.
+
+## Manager Admin account added
+- `it.trainee@singhaestate.co.th` with role `manager_admin` (SQL insert, staging only)
+- Also add to group `SPD Space Desk Staff` in the Sproperty tenant, then sign in once so `user_id` is bound.

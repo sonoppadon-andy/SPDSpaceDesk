@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   if (!staff || !staff.active) return json(res, 403, { error: "not_staff" });
   if (!["admin", "manager_admin"].includes(staff.role)) {
     const m = await getMaintenance(db);
-    if (m.enabled) return json(res, 503, { error: "maintenance", message_th: m.message_th, message_en: m.message_en });
+    if (m.enabled) return json(res, 503, { error: "maintenance", message: m.message });
   }
 
   if (staff.user_id && staff.user_id !== user.id) {

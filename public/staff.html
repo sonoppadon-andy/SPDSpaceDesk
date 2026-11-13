@@ -81,7 +81,7 @@
     rejected: ["ไม่อนุมัติ", "bad-tag"], cancelled: ["ยกเลิกแล้ว", ""], failed: ["ไม่สำเร็จ", "bad-tag"]
   };
   const ERR = {
-    message_th_required: "กรุณากรอกข้อความแจ้งผู้ใช้ (ภาษาไทย)", reason_required: "กรุณาระบุเหตุผล",
+    message_required: "กรุณากรอกข้อความแจ้งผู้ใช้", reason_required: "กรุณาระบุเหตุผล",
     email_domain_not_allowed: "อีเมลต้องเป็นโดเมน @singhaestate.co.th", role_invalid: "บทบาทไม่ถูกต้อง",
     display_name_required: "กรุณากรอกชื่อที่แสดง", email_invalid: "อีเมลไม่ถูกต้อง", target_invalid: "กรุณาเลือกประเภทบัญชี",
     not_found: "ไม่พบข้อมูลนี้ในระบบ", already_exists: "มีอีเมลนี้ในระบบแล้ว", note_required: "กรุณาระบุเหตุผลเมื่อไม่อนุมัติ",
@@ -150,7 +150,7 @@
     node.className = "msg " + (ok ? "ok" : "err");
     node.textContent = text;
   }
-  const errText = (r) => ERR[r.data?.error] || r.data?.message_th || "เกิดข้อผิดพลาด (" + r.status + ")";
+  const errText = (r) => ERR[r.data?.error] || r.data?.message || "เกิดข้อผิดพลาด (" + r.status + ")";
   const fmt = (s) => s ? new Date(s).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
   function setPanel(title, sub, node) {
@@ -246,24 +246,21 @@
     const wrap = el("div", { class: "block" });
     const status = el("p", { class: "note" });
     const on = el("input", { type: "checkbox", id: "mOn" });
-    const th = el("textarea", { maxlength: "300" });
-    const en = el("textarea", { maxlength: "300" });
+    const text = el("textarea", { maxlength: "300" });
     const reason = el("textarea");
     const msg = el("div", { class: "msg" });
     api("/api/system/maintenance").then((r) => {
       if (!r.ok) return;
-      const m = r.data;
-      status.textContent = "สถานะปัจจุบัน: " + (m.enabled ? "ปิดปรับปรุงอยู่" : "เปิดให้ใช้งานปกติ");
-      on.checked = m.enabled; th.value = m.message_th; en.value = m.message_en;
+      status.textContent = "สถานะปัจจุบัน: " + (r.data.enabled ? "ปิดปรับปรุงอยู่" : "เปิดให้ใช้งานปกติ");
+      on.checked = r.data.enabled; text.value = r.data.message || "";
     });
     wrap.append(status,
       el("div", { class: "check" }, on, el("label", { for: "mOn", style: "margin:0;color:var(--ink)", text: "ปิดระบบเพื่อปรับปรุง" })),
-      el("label", { text: "ข้อความแจ้งผู้ใช้ (ไทย)" }), th,
-      el("label", { text: "ข้อความแจ้งผู้ใช้ (อังกฤษ)" }), en,
+      el("label", { text: "ข้อความแจ้งผู้ใช้" }), text,
       el("label", { text: "เหตุผล" }), reason,
       el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
         const r = await api("/api/admin/changes", { method: "POST", body: {
-          kind: "maintenance", payload: { enabled: on.checked, message_th: th.value, message_en: en.value }, reason: reason.value } });
+          kind: "maintenance", payload: { enabled: on.checked, message: text.value }, reason: reason.value } });
         say(msg, r.ok, r.ok ? "ส่งคำขอแล้ว รอ Manager Admin อนุมัติ" : errText(r));
       } }, "ส่งคำขอ")), msg);
     return wrap;
@@ -338,7 +335,7 @@
     if (!data.session) return location.replace("/");
     const r = await api("/api/staff/me");
     if (!r.ok) {
-      if (r.data?.error === "maintenance") { $("title").textContent = "ระบบปิดปรับปรุง"; $("sub").textContent = r.data.message_th || ""; return; }
+      if (r.data?.error === "maintenance") { $("title").textContent = "ระบบปิดปรับปรุง"; $("sub").textContent = r.data.message || ""; return; }
       return location.replace("/");
     }
     me = r.data;

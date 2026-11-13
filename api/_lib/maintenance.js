@@ -1,5 +1,5 @@
 // Maintenance switch (system_settings.key = 'maintenance').
-// Non-admin roles and members are blocked while enabled = true.
+// Non-admin roles and members are blocked while enabled = true. One message, one language.
 import { adminClient } from "./supabase.js";
 
 export async function getMaintenance(db) {
@@ -12,7 +12,6 @@ export async function getMaintenance(db) {
   const v = data?.value || {};
   return {
     enabled: v.enabled === true,
-    message_th: String(v.message_th || ""),
-    message_en: String(v.message_en || ""),
+    message: String(v.message || v.message_th || v.message_en || ""),
   };
 }

@@ -23,7 +23,7 @@ export async function requireStaff(req, res, allowedRoles) {
   if (!["admin", "manager_admin"].includes(staff.role)) {
     const m = await getMaintenance(db);
     if (m.enabled) {
-      json(res, 503, { error: "maintenance", message_th: m.message_th, message_en: m.message_en });
+      json(res, 503, { error: "maintenance", message: m.message });
       return null;
     }
   }

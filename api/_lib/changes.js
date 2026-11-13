@@ -24,10 +24,9 @@ export const KINDS = {
   maintenance: {
     validate(p) {
       const enabled = p?.enabled === true;
-      const message_th = str(p?.message_th, 300);
-      const message_en = str(p?.message_en, 300);
-      if (enabled && !message_th) return { error: "message_th_required" };
-      return { data: { enabled, message_th, message_en } };
+      const message = str(p?.message, 300);
+      if (enabled && !message) return { error: "message_required" };
+      return { data: { enabled, message } };
     },
     async snapshot(db) {
       return await getMaintenance(db);
