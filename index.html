@@ -176,19 +176,43 @@
   function say(text, kind) { const m = $("msg"); m.className = "msg" + (kind ? " " + kind : ""); m.textContent = text; }
 
   // ----- Turnstile (only when the site key is configured) -----
-  function mountTurnstile(boxId, name) {
-    if (!cfg.turnstileSiteKey) return;
-    const render = () => { widgets[name] = window.turnstile.render("#" + boxId, { sitekey: cfg.turnstileSiteKey }); };
-    if (window.turnstile) return render();
-    window.spdTsReady = render;
-    const s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=spdTsReady&render=explicit";
-    s.async = true;
-    document.head.appendChild(s);
+  // The Cloudflare script is loaded once and shared; each widget is rendered once.
+  let tsLoading = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!tsLoading) {
+      tsLoading = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("turnstile_load_failed"));
+        document.head.appendChild(s);
+      });
+    }
+    return tsLoading;
+  }
+  async function mountTurnstile(boxId, name) {
+    if (!cfg.turnstileSiteKey || widgets[name] !== undefined) return;
+    try { await loadTurnstile(); }
+    catch (_) { return say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"); }
+    if (widgets[name] !== undefined) return;
+    widgets[name] = window.turnstile.render("#" + boxId, {
+      sitekey: cfg.turnstileSiteKey,
+      "error-callback": () => say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"),
+    });
   }
   function tokenFor(name) {
     if (!cfg.turnstileSiteKey) return "";
     return window.turnstile && widgets[name] !== undefined ? window.turnstile.getResponse(widgets[name]) : "";
+  }
+
+  // true when the security check is configured but not yet ready (or not completed)
+  function needsCheck(name) {
+    if (!cfg.turnstileSiteKey) return false;
+    if (widgets[name] === undefined) { say("กำลังโหลดการยืนยันความปลอดภัย กรุณารอสักครู่", "bad"); return true; }
+    if (!tokenFor(name)) { say("กรุณายืนยันว่าไม่ใช่โปรแกรมอัตโนมัติ แล้วลองใหม่", "bad"); return true; }
+    return false;
   }
   function resetTurnstile(name) {
     if (window.turnstile && widgets[name] !== undefined) window.turnstile.reset(widgets[name]);
@@ -212,14 +236,14 @@
     server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
   };
 
-  $("send").onclick = () => withButton($("send"), "กำลังส่ง", async () => {
+  $("send").onclick = () => { if (needsCheck("login")) return; return withButton($("send"), "กำลังส่ง", async () => {
     email = $("email").value.trim();
     const r = await post("/api/auth/member/request-otp", { email, turnstileToken: tokenFor("login") });
     if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งรหัสได้", "bad"); }
     $("step-email").hidden = true; $("step-otp").hidden = false;
     $("code").focus();
     say(r.data.message, "ok");
-  });
+  }); };
 
   $("verify").onclick = () => withButton($("verify"), "กำลังตรวจสอบ", async () => {
     const r = await post("/api/auth/member/verify-otp", { email, code: $("code").value.trim() });
@@ -230,9 +254,13 @@
 
   $("resend").onclick = () => { $("step-otp").hidden = true; $("step-email").hidden = false; $("code").value = ""; say(""); };
 
-  $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
+  // the sign-up widget is rendered only when the form is opened (it is hidden until then)
+  $("toggle-register").onclick = () => {
+    $("register").hidden = !$("register").hidden;
+    if (!$("register").hidden) mountTurnstile("cf-register", "register");
+  };
 
-  $("submit-register").onclick = () => withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
+  $("submit-register").onclick = () => { if (needsCheck("register")) return; return withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
     const r = await post("/api/member/register", {
       companyName: $("r_company").value,
       address: $("r_address").value,
@@ -246,7 +274,7 @@
     if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
     resetTurnstile("register");
     say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad");
-  });
+  }); };
 
   $("staff").onclick = () => withButton($("staff"), "กำลังเชื่อมต่อ", async () => {
     await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
@@ -267,7 +295,6 @@
     cfg = await (await fetch("/api/config")).json();
     sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
     mountTurnstile("cf-login", "login");
-    mountTurnstile("cf-register", "register");
     checkStaff();
   }
   boot();
