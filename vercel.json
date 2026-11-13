@@ -6,11 +6,77 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/config",
+      "destination": "/api/system?action=config"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/system?action=health"
+    },
+    {
+      "source": "/api/system/maintenance",
+      "destination": "/api/system?action=maintenance"
+    },
+    {
+      "source": "/api/auth/member/request-otp",
+      "destination": "/api/member?action=request-otp"
+    },
+    {
+      "source": "/api/auth/member/verify-otp",
+      "destination": "/api/member?action=verify-otp"
+    },
+    {
+      "source": "/api/member/register",
+      "destination": "/api/member?action=register"
+    },
+    {
+      "source": "/api/staff/me",
+      "destination": "/api/staff?action=me"
+    },
+    {
+      "source": "/api/admin/changes",
+      "destination": "/api/staff?action=admin-changes"
+    },
+    {
+      "source": "/api/admin/changes/cancel",
+      "destination": "/api/staff?action=admin-cancel"
+    },
+    {
+      "source": "/api/manager/changes",
+      "destination": "/api/staff?action=manager-list"
+    },
+    {
+      "source": "/api/manager/changes/decide",
+      "destination": "/api/staff?action=manager-decide"
+    },
+    {
+      "source": "/api/marketing/members",
+      "destination": "/api/staff?action=marketing-members"
+    },
+    {
+      "source": "/api/marketing/review",
+      "destination": "/api/staff?action=marketing-review"
     }
   ]
 }

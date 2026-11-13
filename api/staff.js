@@ -1,0 +1,25 @@
+// Staff: sign-in check, admin requests, manager decisions, marketing member review
+import staffMe from "../lib/handlers/staff-me.js";
+import adminChanges from "../lib/handlers/admin-changes.js";
+import adminCancel from "../lib/handlers/admin-cancel.js";
+import managerList from "../lib/handlers/manager-list.js";
+import managerDecide from "../lib/handlers/manager-decide.js";
+import marketingMembers from "../lib/handlers/marketing-members.js";
+import marketingReview from "../lib/handlers/marketing-review.js";
+import { json } from "../lib/http.js";
+
+const ROUTES = {
+  "me": staffMe,
+  "admin-changes": adminChanges,
+  "admin-cancel": adminCancel,
+  "manager-list": managerList,
+  "manager-decide": managerDecide,
+  "marketing-members": marketingMembers,
+  "marketing-review": marketingReview,
+};
+
+export default function handler(req, res) {
+  const fn = ROUTES[req.query?.action];
+  if (!fn) return json(res, 404, { error: "not_found" });
+  return fn(req, res);
+}
