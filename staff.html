@@ -65,6 +65,25 @@
   @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
   .loading{color:var(--muted);font-size:14px;padding:12px 0}
   @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}.progress{transition:none}}
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Noto+Serif+Thai:wght@500;600&display=swap");
+
+  /* ---- brand palette (see docs/BRAND_PALETTE.md) ---- */
+  :root{--ink:#202B49;--muted:rgba(32,43,73,.72);--page:#FFFFFF;--paper:#FFFFFF;--line:#BCBEBF;--accent:#C5A153;--warn:#8A6A2B;--bad:#8C2F2F}
+  body{background:#FFFFFF;font-family:"Noto Sans Thai",system-ui,sans-serif}
+  h1,h3,.brand{font-family:"Noto Serif Thai",Georgia,serif}
+  .awning{background:repeating-linear-gradient(90deg,var(--accent) 0 56px,#FFFFFF 56px 112px)}
+  header{background:#202B49;color:#FFFFFF;border-bottom:0}
+  header .brand small{color:rgba(255,255,255,.75)}
+  header button.out{background:none;color:#FFFFFF;border:1px solid rgba(255,255,255,.6)}
+  nav{background:#FFFFFF;border-right:1px solid var(--line)}
+  nav li.on{background:#FFFFFF;box-shadow:inset 3px 0 0 var(--accent)}
+  .primary{background:var(--accent);color:#202B49;font-weight:600}
+  .primary:hover{opacity:.9}
+  .ghost{color:#202B49;border:1px solid #202B49}
+  .ok-tag{color:#202B49;border-color:var(--accent);background:#F6EFDD}
+  .pending-tag{color:var(--warn);border-color:var(--warn)}
+  .block,.req,th,td{border-color:var(--line)}
+  .diff div{border-color:var(--line)}
 </style>
 </head>
 <body>
