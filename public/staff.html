@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เจ้าหน้าที่ · SPD Space Desk</title>
+<style>
+  :root{--ink:#171A1F;--muted:#666D78;--page:#F3F3F0;--paper:#FFFFFF;--line:#D5D7D2;--accent:#1F5C4A}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Sarabun",sans-serif;background:var(--page);color:var(--ink);font-size:15px;line-height:1.6}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--paper)}
+  .brand{font-weight:600}
+  .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  button.out{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+  button.out:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 65px)}
+  nav{border-right:1px solid var(--line);padding:20px 12px;background:var(--paper)}
+  nav h2{font-size:12px;font-weight:400;color:var(--muted);margin:0 8px 10px}
+  nav ul{list-style:none;margin:0;padding:0}
+  nav li{padding:9px 10px;border-radius:6px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+  nav li.on{box-shadow:inset 3px 0 0 var(--accent);background:var(--page);font-weight:600}
+  nav li span{font-size:12px;color:var(--muted);white-space:nowrap}
+  main{padding:28px 32px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em}
+  .role{color:var(--muted);margin:0 0 24px}
+  .pending{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);max-width:60ch}
+  .pending b{color:var(--ink);font-weight:600}
+  @media (max-width:720px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SPD Space Desk<small>เจ้าหน้าที่ · Singha Complex</small></div>
+  <button class="out" id="logout" type="button">ออกจากระบบ</button>
+</header>
+
+<div class="wrap">
+  <nav aria-label="เมนูเจ้าหน้าที่">
+    <h2 id="roleLabel">กำลังตรวจสิทธิ์...</h2>
+    <ul id="menu"></ul>
+  </nav>
+  <main>
+    <h1 id="title">กำลังโหลด</h1>
+    <p class="role" id="sub"></p>
+    <div class="pending" id="note"></div>
+  </main>
+</div>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+  // เมนูตามบทบาทในเอกสารขั้นตอนการทำงาน (ยังไม่เชื่อมต่อ API ของแต่ละเมนู)
+  const ROLES = {
+    admin: { th: "แอดมิน", items: [
+      ["ผู้ใช้งาน", "ขอ สร้าง แก้ไข หรือระงับผู้ใช้"],
+      ["Price List", "ขอเพิ่มหรือแก้ไขรายปี"],
+      ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่"],
+      ["รหัสรายได้และส่วนลด", "ขอแก้ไข"],
+      ["เอกสารอ้างอิง", "ขอแก้ไข"],
+      ["ปิดหรือเปิดระบบ", "ขอปรับปรุงระบบ"],
+      ["คำขอของฉัน", "ติดตามคำขอที่รอ Manager Admin"]
+    ], note: "บทบาทแอดมินทุกการเปลี่ยนแปลงจะเป็นคำขอรอ Manager Admin อนุมัติ และไม่สามารถเห็นข้อมูลการจองได้" },
+    marketing: { th: "การตลาด", items: [
+      ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข"],
+      ["คำขอจองพื้นที่", "ปรับพื้นที่ วัน และส่วนลด"],
+      ["ใบเสนอราคาและใบแจ้งหนี้", "แนบใบที่ลงนาม และออกใบแจ้งหนี้"],
+      ["การชำระเงิน", "ตรวจหลักฐานและยืนยันการจอง"],
+      ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน"],
+      ["Dashboard", "ภาพรวม"]
+    ] },
+    reviewer: { th: "ผู้ตรวจสอบ", items: [
+      ["คำขอรอตรวจ", "ตรวจราคา วัน และเอกสาร"],
+      ["Dashboard", "ภาพรวม"]
+    ], note: "ความเห็นของผู้ตรวจสอบไม่แสดงให้สมาชิก" },
+    executive: { th: "ผู้บริหารอาคาร", items: [
+      ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติ"],
+      ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่"],
+      ["Dashboard", "ภาพรวม"]
+    ] },
+    manager_admin: { th: "Manager Admin", items: [
+      ["คำขอจากแอดมิน", "เปรียบเทียบข้อมูลเดิมและใหม่"],
+      ["อนุมัติหรือปฏิเสธ", "เมื่ออนุมัติ ระบบจะเปลี่ยนค่าจริง"]
+    ] }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let sb = null, token = null;
+
+  async function boot() {
+    const cfg = await (await fetch("/api/config")).json();
+    sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return location.replace("/");
+    token = data.session.access_token;
+    const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + token } });
+    if (!res.ok) return location.replace("/");
+    const me = await res.json();
+    render(me);
+  }
+
+  function render(me) {
+    const role = ROLES[me.role];
+    if (!role) { $("title").textContent = "ไม่พบเมนูสำหรับบทบาทนี้"; return; }
+    $("roleLabel").textContent = role.th;
+    $("title").textContent = "สวัสดี " + (me.displayName || "");
+    $("sub").textContent = "บทบาท: " + role.th + " · " + me.email;
+    $("menu").innerHTML = role.items.map((it, i) =>
+      '<li class="' + (i === 0 ? "on" : "") + '"><div>' + esc(it[0]) + '</div><span>เร็วๆ นี้</span></li>'
+    ).join("");
+    $("note").innerHTML = "<b>หน้านี้ยังเป็นโครงเมนู</b><br>" + esc(role.note || "ระบบจะเปิดใช้งานแต่ละเมนูตามลำดับขั้นตอนที่ได้รับอนุมัติ");
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  $("logout").onclick = async () => { await sb.auth.signOut(); location.replace("/"); };
+  boot();
+</script>
+</body>
+</html>

@@ -155,7 +155,8 @@
     if (!data.session) return;
     const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
     const body = await res.json();
-    say(res.ok ? "เจ้าหน้าที่: " + body.role : "บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่");
+    if (res.ok) { location.replace("/staff"); return; }
+    say("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่");
   }
 
   async function boot() {
