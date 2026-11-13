@@ -5,83 +5,155 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPD Space Desk</title>
 <style>
-  body{font-family:system-ui,"Sarabun",sans-serif;background:#f6f7f9;margin:0;color:#1d2430}
-  main{max-width:440px;margin:48px auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px}
-  h2{margin:0 0 12px;font-size:20px} h3{margin:20px 0 8px;font-size:16px}
-  label{display:block;font-size:13px;font-weight:600;margin-top:10px}
-  input,button{width:100%;padding:10px;margin-top:6px;font:inherit;border-radius:8px;border:1px solid #d1d5db;box-sizing:border-box}
-  button{background:#1f4e5f;color:#fff;border:0;cursor:pointer}
-  button.ghost{background:#fff;color:#1f4e5f;border:1px solid #1f4e5f}
-  .check{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:8px}
-  .check input{width:auto;margin-top:3px}
-  .msg{font-size:13px;color:#6b7280;margin-top:12px;min-height:18px;white-space:pre-line}
-  .box{margin-top:12px}
-  hr{border:0;border-top:1px solid #e5e7eb;margin:20px 0}
+  :root{
+    --ci-ink:#171A1F; --ci-muted:#5F6670; --ci-page:#ECEDE9; --ci-sheet:#FFFFFF;
+    --ci-line:#CFD2CC; --ci-accent:#1F5C4A; --ci-bad:#8C2F2F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ci-page);color:var(--ci-ink);font-family:"IBM Plex Sans Thai",system-ui,"Sarabun",sans-serif;font-size:15px;line-height:1.65;
+    background-image:linear-gradient(var(--ci-page),var(--ci-page));}
+  /* signature: the awning band across the top edge */
+  .awning{height:10px;background:repeating-linear-gradient(90deg,var(--ci-accent) 0 56px,#F6F6F3 56px 112px)}
+  header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 32px;border-bottom:1px solid var(--ci-line)}
+  .brand{font-weight:600;font-size:16px;letter-spacing:-0.01em}
+  .brand span{font-weight:400;color:var(--ci-muted);font-size:13px;margin-left:10px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;max-width:1080px;margin:0 auto;padding:56px 32px 40px;align-items:start}
+  h1{font-size:34px;line-height:1.22;font-weight:600;letter-spacing:-0.02em;margin:0 0 14px}
+  .lead{color:var(--ci-muted);max-width:40ch;margin:0 0 28px}
+  .facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--ci-line)}
+  .facts li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--ci-line);font-size:14px}
+  .facts b{font-weight:600}
+  .sheet{background:var(--ci-sheet);border:1px solid var(--ci-line);border-radius:6px;padding:28px}
+  .sheet h2{font-size:18px;font-weight:600;margin:0 0 4px}
+  .sheet .hint{font-size:13px;color:var(--ci-muted);margin:0 0 18px}
+  label{display:block;font-size:13px;color:var(--ci-muted);margin:14px 0 2px}
+  .req{color:var(--ci-bad)}
+  input[type=text],input[type=email],input[type=tel],input[type=number]{width:100%;border:0;border-bottom:1px solid #9AA0A8;background:transparent;padding:9px 0;font:inherit;font-size:15px;color:var(--ci-ink);border-radius:0}
+  input:focus-visible{outline:none;border-bottom:2px solid var(--ci-accent)}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--ci-ink)}
+  .check input{margin-top:4px;accent-color:var(--ci-accent)}
+  .box{margin-top:16px;min-height:4px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:18px;padding:13px 16px;border-radius:6px;border:0;background:var(--ci-ink);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#2A2F38}
+  .btn:focus-visible{outline:2px solid var(--ci-accent);outline-offset:3px}
+  .btn[disabled]{cursor:progress;background:#4B525C}
+  .btn.line{background:transparent;color:var(--ci-ink);box-shadow:inset 0 0 0 1px var(--ci-ink)}
+  .btn.line:hover{background:#F3F3F0}
+  .btn.line[disabled]{background:transparent;color:var(--ci-muted);box-shadow:inset 0 0 0 1px var(--ci-line)}
+  .divider{height:1px;background:var(--ci-line);margin:26px 0}
+  .link{background:none;border:0;padding:0;font:inherit;color:var(--ci-ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+  .link:focus-visible{outline:2px solid var(--ci-accent);outline-offset:3px}
+  .msg{font-size:14px;color:var(--ci-muted);margin-top:14px;min-height:22px;white-space:pre-line}
+  .msg.bad{color:var(--ci-bad)}
+  .msg.ok{color:var(--ci-accent)}
+  /* waiting indicator: three dots that rise in turn */
+  .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+  .dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1.1s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  .progress{position:fixed;left:0;top:0;height:2px;width:0;background:var(--ci-accent);transition:width .3s ease,opacity .3s ease;opacity:0}
+  .progress.on{opacity:1;width:70%;transition:width 6s cubic-bezier(.1,.6,.3,1)}
+  footer{max-width:1080px;margin:0 auto;padding:20px 32px 40px;font-size:12px;color:var(--ci-muted);border-top:1px solid var(--ci-line)}
+  @media (max-width:820px){.wrap{grid-template-columns:1fr;gap:32px;padding:32px 20px}h1{font-size:27px}header{padding:16px 20px;flex-direction:column;gap:4px}}
+  @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}.progress{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <h2>SPD Space Desk</h2>
-  <p style="font-size:13px;color:#6b7280;margin:0">ระบบเช่าพื้นที่โปรโมชั่น Singha Complex</p>
+<div class="awning" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
-  <!-- MEMBER SIGN-IN -->
-  <h3>เข้าสู่ระบบสมาชิก</h3>
-  <div id="step-email">
-    <label>อีเมลที่ลงทะเบียน</label>
-    <input id="email" type="email" placeholder="name@company.co.th">
-    <div class="box" id="cf-login"></div>
-    <button id="send">ส่งรหัส OTP</button>
-  </div>
-  <div id="step-otp" hidden>
-    <label>รหัส OTP 6 หลัก</label>
-    <input id="code" inputmode="numeric" maxlength="6">
-    <button id="verify">เข้าสู่ระบบ</button>
-  </div>
+<header>
+  <div class="brand">SPD Space Desk<span>Singha Complex</span></div>
+  <div style="font-size:13px;color:var(--ci-muted)">พื้นที่โปรโมชั่น · จองได้ตั้งแต่ 1 วันถึง 1 เดือน</div>
+</header>
 
-  <hr>
+<main class="wrap">
+  <section>
+    <h1>พื้นที่โปรโมชั่นพร้อมจอง<br>ยื่นคำขอออนไลน์ได้ทันที</h1>
+    <p class="lead">สมัครสมาชิกหนึ่งครั้ง จากนั้นเข้าด้วยอีเมลและรหัส OTP ทุกครั้ง</p>
+    <ul class="facts">
+      <li><b>วันทำการ</b><span>คิดเฉพาะจันทร์ถึงศุกร์ เสาร์และอาทิตย์ไม่คิดค่าบริการ</span></li>
+      <li><b>รายวันหรือรายสัปดาห์</b><span>ไม่เกิน 5 วันทำการคิดรายวัน เกินกว่านั้นคิดรายสัปดาห์</span></li>
+      <li><b>ราคา</b><span>อ้างอิงตาม Price List ของปีที่เริ่มสัญญา</span></li>
+    </ul>
+  </section>
 
-  <!-- MEMBER REGISTRATION -->
-  <button id="toggle-register" class="ghost" type="button">ยังไม่มีบัญชี? สมัครสมาชิก</button>
-  <div id="register" hidden>
-    <h3>สมัครสมาชิกใหม่</h3>
-    <label>ชื่อบริษัท <span style="color:#dc2626">*</span></label>
-    <input id="r_company">
-    <label>ที่อยู่ <span style="color:#dc2626">*</span></label>
-    <input id="r_address">
-    <label>โทรศัพท์ <span style="color:#dc2626">*</span></label>
-    <input id="r_phone" inputmode="tel" placeholder="0xxxxxxxxx">
-    <label>อีเมล <span style="color:#dc2626">*</span></label>
-    <input id="r_email" type="email">
-    <label>เลขผู้เสียภาษี 13 หลัก <span style="color:#dc2626">*</span></label>
-    <input id="r_taxid" inputmode="numeric" maxlength="13">
-    <label class="check"><input type="checkbox" id="r_doc"> ยืนยันว่าได้เตรียมเอกสารสัญญาครบแล้ว</label>
-    <div class="box" id="cf-register"></div>
-    <button id="submit-register">ส่งใบสมัคร</button>
-  </div>
+  <section class="sheet">
+    <h2>เข้าสู่ระบบสมาชิก</h2>
+    <p class="hint">รหัส OTP จะส่งไปที่อีเมลที่ลงทะเบียนไว้</p>
 
-  <hr>
+    <div id="step-email">
+      <label for="email">อีเมล</label>
+      <input id="email" type="email" placeholder="name@company.co.th" autocomplete="email">
+      <div class="box" id="cf-login"></div>
+      <button id="send" class="btn" type="button">ส่งรหัส OTP</button>
+    </div>
 
-  <!-- STAFF -->
-  <h3>เจ้าหน้าที่</h3>
-  <button id="staff" class="ghost" type="button">Sign in with Microsoft</button>
+    <div id="step-otp" hidden>
+      <label for="code">รหัส OTP 6 หลัก</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <button id="verify" class="btn" type="button">เข้าสู่ระบบ</button>
+      <p style="margin:14px 0 0"><button class="link" id="resend" type="button">ส่งรหัสใหม่</button></p>
+    </div>
 
-  <div class="msg" id="msg"></div>
+    <div class="divider"></div>
+
+    <button id="toggle-register" class="btn line" type="button">ยังไม่มีบัญชี? สมัครสมาชิกใหม่</button>
+    <div id="register" hidden style="margin-top:22px">
+      <h2>สมัครสมาชิกใหม่</h2>
+      <p class="hint">กรอกข้อมูลตามที่ปรากฏในเอกสารจดทะเบียน</p>
+      <label for="r_company">ชื่อบริษัท <span class="req">*</span></label>
+      <input id="r_company" type="text">
+      <label for="r_address">ที่อยู่ <span class="req">*</span></label>
+      <input id="r_address" type="text">
+      <label for="r_phone">โทรศัพท์ <span class="req">*</span></label>
+      <input id="r_phone" type="tel" inputmode="tel" placeholder="0xxxxxxxxx">
+      <label for="r_email">อีเมล <span class="req">*</span></label>
+      <input id="r_email" type="email">
+      <label for="r_taxid">เลขผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
+      <input id="r_taxid" type="text" inputmode="numeric" maxlength="13">
+      <label class="check"><input type="checkbox" id="r_doc"><span>ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว</span></label>
+      <div class="box" id="cf-register"></div>
+      <button id="submit-register" class="btn" type="button">ส่งใบสมัคร</button>
+    </div>
+
+    <div class="divider"></div>
+    <p style="margin:0;font-size:13px;color:var(--ci-muted)">สำหรับทีมงาน</p>
+    <button id="staff" class="btn line" type="button" style="margin-top:10px">เข้าสู่ระบบด้วย Microsoft</button>
+
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
 </main>
+
+<footer>ระบบภายในสำหรับการเช่าพื้นที่โปรโมชั่น อาคารสิงห์คอมเพล็กซ์</footer>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
   const $ = (id) => document.getElementById(id);
-  const say = (t) => { $("msg").textContent = t; };
   let sb = null, cfg = null, email = "";
-  const widgets = {}; // name -> widget id
+  const widgets = {};
 
-  // Turnstile: render only when the site key is configured.
+  // ----- waiting feedback -----
+  let pending = 0;
+  function busy(d) { pending += d; $("progress").classList.toggle("on", pending > 0); }
+  function dots() { const s = document.createElement("span"); s.className = "dots"; s.innerHTML = "<i></i><i></i><i></i>"; return s; }
+  // Button shows its label with animated dots while the request is in flight.
+  async function withButton(btn, label, fn) {
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = label;
+    btn.append(dots());
+    busy(1);
+    try { return await fn(); }
+    finally { busy(-1); btn.disabled = false; btn.textContent = original; }
+  }
+  function say(text, kind) { const m = $("msg"); m.className = "msg" + (kind ? " " + kind : ""); m.textContent = text; }
+
+  // ----- Turnstile (only when the site key is configured) -----
   function mountTurnstile(boxId, name) {
     if (!cfg.turnstileSiteKey) return;
-    const render = () => {
-      widgets[name] = window.turnstile.render("#" + boxId, { sitekey: cfg.turnstileSiteKey });
-    };
+    const render = () => { widgets[name] = window.turnstile.render("#" + boxId, { sitekey: cfg.turnstileSiteKey }); };
     if (window.turnstile) return render();
     window.spdTsReady = render;
     const s = document.createElement("script");
@@ -111,27 +183,31 @@
     email_invalid: "อีเมลไม่ถูกต้อง",
     tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     already_registered: "อีเมลนี้มีใบสมัครที่กำลังดำเนินการอยู่",
+    maintenance: "ระบบปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง",
     server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
   };
 
-  $("send").onclick = async () => {
+  $("send").onclick = () => withButton($("send"), "กำลังส่ง", async () => {
     email = $("email").value.trim();
     const r = await post("/api/auth/member/request-otp", { email, turnstileToken: tokenFor("login") });
-    if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งรหัสได้"); }
+    if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งรหัสได้", "bad"); }
     $("step-email").hidden = true; $("step-otp").hidden = false;
-    say(r.data.message);
-  };
+    $("code").focus();
+    say(r.data.message, "ok");
+  });
 
-  $("verify").onclick = async () => {
+  $("verify").onclick = () => withButton($("verify"), "กำลังตรวจสอบ", async () => {
     const r = await post("/api/auth/member/verify-otp", { email, code: $("code").value.trim() });
-    if (!r.ok) return say("รหัสไม่ถูกต้องหรือหมดอายุ");
+    if (!r.ok) return say(ERR[r.data.error] || "รหัสไม่ถูกต้องหรือหมดอายุ", "bad");
     const { error } = await sb.auth.verifyOtp({ token_hash: r.data.token_hash, type: r.data.type });
-    say(error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ");
-  };
+    say(error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ", error ? "bad" : "ok");
+  });
+
+  $("resend").onclick = () => { $("step-otp").hidden = true; $("step-email").hidden = false; $("code").value = ""; say(""); };
 
   $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
 
-  $("submit-register").onclick = async () => {
+  $("submit-register").onclick = () => withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
     const r = await post("/api/member/register", {
       companyName: $("r_company").value,
       address: $("r_address").value,
@@ -141,22 +217,25 @@
       docChecklist: { contractDocsReady: $("r_doc").checked },
       turnstileToken: tokenFor("register"),
     });
-    if (r.ok) return say("ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + r.data.refCode + "\nฝ่ายการตลาดจะแจ้งผลทางอีเมล");
-    if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"));
+    if (r.ok) return say("ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + r.data.refCode + "\nฝ่ายการตลาดจะแจ้งผลทางอีเมล", "ok");
+    if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
     resetTurnstile("register");
-    say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้");
-  };
+    say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad");
+  });
 
-  $("staff").onclick = () =>
-    sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
+  $("staff").onclick = () => withButton($("staff"), "กำลังเชื่อมต่อ", async () => {
+    await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
+  });
 
   async function checkStaff() {
     const { data } = await sb.auth.getSession();
     if (!data.session) return;
-    const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
-    const body = await res.json();
-    if (res.ok) { location.replace("/staff"); return; }
-    say("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่");
+    busy(1);
+    try {
+      const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
+      if (res.ok) return location.replace("/staff");
+      say("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่", "bad");
+    } finally { busy(-1); }
   }
 
   async function boot() {

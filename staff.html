@@ -51,9 +51,25 @@
   .note{color:var(--muted);font-size:14px;max-width:60ch}
   .check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
   @media (max-width:720px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px}.diff{grid-template-columns:1fr}}
+
+  .awning{height:8px;background:repeating-linear-gradient(90deg,var(--accent) 0 56px,#F6F6F3 56px 112px)}
+  header{padding:18px 28px}
+  nav{background:var(--page)}
+  nav li.on{background:var(--paper)}
+  main{background:var(--page)}
+  .progress{position:fixed;left:0;top:0;height:2px;width:0;background:var(--accent);transition:width .3s ease,opacity .3s ease;opacity:0;z-index:9}
+  .progress.on{opacity:1;width:70%;transition:width 6s cubic-bezier(.1,.6,.3,1)}
+  .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+  .dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1.1s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  .loading{color:var(--muted);font-size:14px;padding:12px 0}
+  @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}.progress{transition:none}}
 </style>
 </head>
 <body>
+<div class="awning" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <header>
   <div class="brand">SPD Space Desk<small>เจ้าหน้าที่ · Singha Complex</small></div>
   <button class="out" id="logout" type="button">ออกจากระบบ</button>
@@ -134,16 +150,22 @@
     return n;
   }
 
+  let inFlight = 0;
+  function busy(d) { inFlight += d; document.getElementById("progress").classList.toggle("on", inFlight > 0); }
+
   async function api(path, opts = {}) {
-    const { data: s } = await sb.auth.getSession();
-    const token = s.session?.access_token || "";
-    const res = await fetch(path, {
-      method: opts.method || "GET",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
-    let data = {}; try { data = await res.json(); } catch (_) {}
-    return { ok: res.ok, status: res.status, data };
+    busy(1);
+    try {
+      const { data: s } = await sb.auth.getSession();
+      const token = s.session?.access_token || "";
+      const res = await fetch(path, {
+        method: opts.method || "GET",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+      let data = {}; try { data = await res.json(); } catch (_) {}
+      return { ok: res.ok, status: res.status, data };
+    } finally { busy(-1); }
   }
 
   function say(node, ok, text) {
@@ -171,7 +193,7 @@
 
   // ----- Panels -----
   function panelMyRequests() {
-    const box = el("div", { class: "block" });
+    const box = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const table = el("table");
     const msg = el("div", { class: "msg" });
     box.append(table, msg);
@@ -267,7 +289,7 @@
   }
 
   function panelPending(history) {
-    const wrap = el("div", { class: "block" });
+    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
     async function load() {
       const r = await api(history ? "/api/manager/changes?status=approved" : "/api/manager/changes?status=pending");
@@ -301,7 +323,7 @@
   }
 
   function panelMembers() {
-    const wrap = el("div", { class: "block" });
+    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
     async function load() {
       const r = await api("/api/marketing/members");
