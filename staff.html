@@ -125,6 +125,36 @@
   dialog.udlg .hint{font-size:13px;color:var(--muted);margin:0 0 10px}
   dialog.udlg .change{font-size:14px;margin:12px 0 0;padding:10px 12px;border-left:3px solid #C5A153;background:#F6F5F0}
   dialog.udlg .row{justify-content:flex-end}
+
+  /* ---- user management: horizontal role columns; staff and member sections in different colours ---- */
+  .sec-staff{background:#F6F5F0;border-top:3px solid #C5A153;padding:18px 18px 22px}
+  .sec-mem{background:#202B49;color:#FFFFFF;padding:18px 18px 22px;margin-top:22px}
+  .sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-h h3{font-size:18px;font-weight:600;margin:0}
+  .sec-mem .sec-h .cnt{color:rgba(255,255,255,.75);font-size:13px}
+  .sec-staff .sec-h .cnt{color:var(--muted);font-size:13px}
+  .rgrid{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:14px;margin-top:14px;overflow-x:auto;align-items:start}
+  .rgrid.two{grid-template-columns:repeat(2,minmax(230px,1fr))}
+  .rcol{background:#FFFFFF;border:1px solid var(--line);min-width:190px}
+  .rcol-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 12px 10px;border-bottom:1px solid #C5A153}
+  .rcol-h h3{font-size:15px;font-weight:600;margin:0}
+  .rcol-h .cnt{font-size:12px;color:var(--muted)}
+  .rcol .urow{grid-template-columns:1fr;gap:8px;padding:12px}
+  .rcol .urow .acts{justify-content:flex-start}
+  .rcol .empty{padding:14px 12px}
+  .sec-mem .rcol{background:transparent;border-color:rgba(255,255,255,.28)}
+  .sec-mem .rcol-h{border-bottom-color:#C5A153}
+  .sec-mem .rcol-h h3{color:#FFFFFF}
+  .sec-mem .urow{border-bottom-color:rgba(255,255,255,.18);color:#FFFFFF}
+  .sec-mem .urow:hover{background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 #C5A153}
+  .sec-mem .urow .who span{color:rgba(255,255,255,.7)}
+  .sec-mem .tag{border-color:rgba(255,255,255,.55);color:#FFFFFF}
+  .sec-mem .tag.ok-tag{background:#C5A153;border-color:#C5A153;color:#202B49}
+  .sec-mem .tag.pending-tag{border-color:#C5A153;color:#FFFFFF}
+  .sec-mem button.ghost{color:#FFFFFF;border:1px solid rgba(255,255,255,.65);background:none}
+  .sec-mem button.ghost:hover{background:rgba(255,255,255,.1)}
+  .sec-mem .urow .none,.sec-mem .empty{color:rgba(255,255,255,.7)}
+  @media (max-width:860px){.rgrid,.rgrid.two{grid-template-columns:repeat(2,minmax(190px,1fr))}}
   @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
 </style>
 </head>
@@ -836,7 +866,7 @@
 
 
   // ---- user management screen ----
-  const ROLE_GROUPS = [["admin", "แอดมิน"], ["marketing", "การตลาด"], ["reviewer", "ผู้ตรวจสอบ"], ["executive", "ผู้บริหารอาคาร"], ["manager_admin", "Manager Admin"]];
+  const ROLE_GROUPS = [["marketing", "การตลาด"], ["reviewer", "ผู้ตรวจสอบ"], ["executive", "ผู้บริหารอาคาร"], ["manager_admin", "Manager Admin"], ["admin", "แอดมิน"]];
   const ROLE_OPTIONS = ["marketing", "reviewer", "executive", "admin"];
   const ROLE_TH = Object.fromEntries(ROLE_GROUPS);
 
@@ -919,9 +949,9 @@
                 onConfirm: async (reason, m) => submitChange({ kind: "user_restore", reason, payload: { target: "staff", email: s.email } }, m) }) }, "เปิดใช้งาน");
           return userRow(s.display_name || s.email, sub, tag, [edit, toggle]);
         });
-        return el("div", { class: "grp" },
-          el("div", { class: "grp-h" }, el("h3", { text: label }), el("span", { class: "cnt", text: members.length + " คน" })),
-          rows.length ? rows : el("p", { class: "empty", text: "ยังไม่มีบัญชีในบทบาทนี้" }));
+        return el("div", { class: "rcol" },
+          el("div", { class: "rcol-h" }, el("h3", { text: label }), el("span", { class: "cnt", text: members.length + " คน" })),
+          rows.length ? rows : el("p", { class: "empty", text: "ยังไม่มีบัญชี" }));
       });
 
       // members split by status
@@ -940,18 +970,20 @@
         return userRow(m.company_name, m.email, tag, [btn]);
       };
       const memberGroups = [
-        el("div", { class: "grp" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิกที่ใช้งานอยู่" }), el("span", { class: "cnt", text: activeM.length + " ราย" })),
+        el("div", { class: "rcol" }, el("div", { class: "rcol-h" }, el("h3", { text: "ใช้งานอยู่" }), el("span", { class: "cnt", text: activeM.length + " ราย" })),
           activeM.length ? activeM.map(memberRow) : el("p", { class: "empty", text: "ยังไม่มีสมาชิกที่ใช้งาน" })),
-        el("div", { class: "grp" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิกที่ถูกระงับ" }), el("span", { class: "cnt", text: suspendedM.length + " ราย" })),
+        el("div", { class: "rcol" }, el("div", { class: "rcol-h" }, el("h3", { text: "ถูกระงับ" }), el("span", { class: "cnt", text: suspendedM.length + " ราย" })),
           suspendedM.length ? suspendedM.map(memberRow) : el("p", { class: "empty", text: "ไม่มีสมาชิกที่ถูกระงับ" })),
       ];
 
       wrap.replaceChildren(
-        el("div", { class: "grp-h", style: "border-bottom:0;padding-bottom:0" }, el("h3", { text: "เจ้าหน้าที่" }), addBtn),
-        el("p", { class: "note", text: "การเปลี่ยนแปลงทุกรายการจะรอ Manager Admin อนุมัติ การระงับคือการปิดสิทธิ์ ไม่ลบข้อมูล" }),
-        ...staffGroups,
-        el("div", { style: "margin-top:34px" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิก" }), el("span", { class: "cnt", text: c.members.length + " ราย" }))),
-        ...memberGroups);
+        el("div", { class: "sec-staff" },
+          el("div", { class: "sec-h" }, el("h3", { text: "เจ้าหน้าที่" }), addBtn),
+          el("p", { class: "note", text: "การเปลี่ยนแปลงทุกรายการจะรอ Manager Admin อนุมัติ การระงับคือการปิดสิทธิ์ ไม่ลบข้อมูล" }),
+          el("div", { class: "rgrid" }, ...staffGroups)),
+        el("div", { class: "sec-mem" },
+          el("div", { class: "sec-h" }, el("h3", { text: "สมาชิก" }), el("span", { class: "cnt", text: c.members.length + " ราย" })),
+          el("div", { class: "rgrid two" }, ...memberGroups)));
     })();
     return wrap;
   }
