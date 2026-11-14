@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",
@@ -26,6 +25,22 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/staff",
+      "destination": "/staff.html"
+    },
+    {
+      "source": "/member",
+      "destination": "/member.html"
+    },
+    {
+      "source": "/api/member/me",
+      "destination": "/api/member?action=me"
+    },
     {
       "source": "/api/config",
       "destination": "/api/system?action=config"

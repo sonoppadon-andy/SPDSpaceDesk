@@ -107,6 +107,7 @@
     <h2>เข้าสู่ระบบสมาชิก</h2>
     <p class="hint">รหัส OTP จะส่งไปที่อีเมลที่ลงทะเบียนไว้</p>
 
+    <div id="auth-area">
     <div id="step-email">
       <label for="email">อีเมล</label>
       <input id="email" type="email" placeholder="name@company.co.th" autocomplete="email">
@@ -146,7 +147,17 @@
     <p style="margin:0;font-size:13px;color:var(--ci-muted)">สำหรับทีมงาน</p>
     <button id="staff" class="btn line" type="button" style="margin-top:10px">เข้าสู่ระบบด้วย Microsoft</button>
 
+    </div>
+
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div id="member-state" hidden>
+      <h2>เข้าสู่ระบบแล้ว</h2>
+      <p class="hint" id="member-email"></p>
+      <p style="font-size:14px;color:var(--ci-muted);margin:0 0 18px">หน้าสำหรับสมาชิก เช่น การยื่นคำขอจอง จะเปิดให้ใช้งานในขั้นถัดไป</p>
+      <a href="/member" class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">ไปหน้าสมาชิก</a>
+      <button id="signout" class="btn line" type="button">ออกจากระบบ</button>
+    </div>
   </section>
 </main>
 
@@ -249,8 +260,9 @@
   $("verify").onclick = () => withButton($("verify"), "กำลังตรวจสอบ", async () => {
     const r = await post("/api/auth/member/verify-otp", { email, code: $("code").value.trim() });
     if (!r.ok) return say(ERR[r.data.error] || "รหัสไม่ถูกต้องหรือหมดอายุ", "bad");
-    const { error } = await sb.auth.verifyOtp({ token_hash: r.data.token_hash, type: r.data.type });
-    say(error ? "เข้าสู่ระบบไม่สำเร็จ" : "เข้าสู่ระบบสำเร็จ", error ? "bad" : "ok");
+    const { data: v, error } = await sb.auth.verifyOtp({ token_hash: r.data.token_hash, type: r.data.type });
+    if (error) return say("เข้าสู่ระบบไม่สำเร็จ", "bad");
+    showMember(v?.user?.email || email);
   });
 
   $("resend").onclick = () => { $("step-otp").hidden = true; $("step-email").hidden = false; $("code").value = ""; say(""); };
@@ -281,22 +293,38 @@
     await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
   });
 
-  async function checkStaff() {
+  // Staff (Microsoft SSO) and members (e-mail OTP) are checked differently.
+  async function checkSession() {
     const { data } = await sb.auth.getSession();
-    if (!data.session) return;
-    busy(1);
-    try {
-      const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + data.session.access_token } });
-      if (res.ok) return location.replace("/staff");
-      say("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่", "bad");
-    } finally { busy(-1); }
+    const session = data.session;
+    if (!session) return;
+    const provider = session.user?.app_metadata?.provider;
+    if (provider === "azure") {
+      busy(1);
+      try {
+        const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + session.access_token } });
+        if (res.ok) return location.replace("/staff");
+        say("บัญชีนี้ไม่มีสิทธิ์เข้าใช้งานเจ้าหน้าที่", "bad");
+      } finally { busy(-1); }
+      return;
+    }
+    showMember(session.user?.email || "");
   }
+
+  function showMember(email) {
+    $("auth-area").hidden = true;
+    $("member-email").textContent = email ? "เข้าสู่ระบบด้วย " + email : "";
+    $("member-state").hidden = false;
+    say("");
+  }
+
+  $("signout").onclick = async () => { await sb.auth.signOut(); location.replace("/"); };
 
   async function boot() {
     cfg = await (await fetch("/api/config")).json();
     sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
     mountTurnstile("cf-login", "login");
-    checkStaff();
+    checkSession();
   }
   boot();
 </script>
