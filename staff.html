@@ -136,11 +136,11 @@
     ], note: "ทุกการเปลี่ยนแปลงของแอดมินจะรอ Manager Admin อนุมัติก่อนมีผล และแอดมินไม่สามารถเห็นข้อมูลการจองได้" },
     marketing: { th: "การตลาด", items: [
       ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", "members"],
-      ["คำขอจองพื้นที่", "ปรับพื้นที่ วัน และส่วนลด", null],
+      ["คำขอจองพื้นที่", "ตรวจ ปรับ และส่งต่อคำขอ", "bookings"],
       ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
       ["การชำระเงิน", "", null],
       ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน", null],
-      ["Dashboard", "ภาพรวม", null]
+      ["Dashboard", "ภาพรวม", "dashboard"]
     ] },
     reviewer: { th: "ผู้ตรวจสอบ", items: [
       ["คำขอรอตรวจ", "", null], ["Dashboard", "ภาพรวม", null]
@@ -375,7 +375,59 @@
     return wrap;
   }
 
+  function panelBookings() {
+    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
+    const msg = el("div", { class: "msg" });
+    async function load() {
+      const r = await api("/api/marketing/bookings");
+      if (!r.ok) return say(msg, false, errText(r));
+      const items = r.data.bookings.map((b) => {
+        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อส่งกลับหรือไม่อนุมัติ)" });
+        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
+        return el("div", { class: "req" },
+          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รอการตลาดตรวจ" })),
+          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
+          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
+          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
+          el("div", { class: "row" },
+            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "forward", note.value) }, "ส่งต่อผู้ตรวจสอบ"),
+            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "return", note.value) }, "ส่งกลับให้สมาชิกแก้ไข"),
+            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "reject", note.value) }, "ไม่อนุมัติ"),
+            note));
+      });
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอจองรอการตลาดตรวจ" })]));
+    }
+    async function decide(id, action, note) {
+      const r = await api("/api/marketing/bookings/decide", { method: "POST", body: { id, action, note } });
+      if (!r.ok) return say(msg, false, errText(r));
+      say(msg, true, action === "forward" ? "ส่งต่อผู้ตรวจสอบแล้ว" : action === "return" ? "ส่งกลับให้สมาชิกแก้ไขแล้ว" : "บันทึกการไม่อนุมัติแล้ว");
+      load();
+    }
+    load();
+    return wrap;
+  }
+
+  function panelDashboard() {
+    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลด" }));
+    api("/api/marketing/dashboard").then((r) => {
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      const d = r.data;
+      const items = [
+        ["ใบสมัครสมาชิกรอตรวจ", d.members_waiting],
+        ["คำขอจองรอการตลาดตรวจ", d.bookings_waiting],
+        ["คำขอจองรอผู้ตรวจสอบ", d.bookings_with_reviewer],
+        ["คำขอจองส่งกลับให้แก้ไข", d.bookings_returned],
+        ["คำขอจองที่อนุมัติแล้ว", d.bookings_approved],
+      ];
+      wrap.replaceChildren(...items.map(([label, n]) =>
+        el("div", { class: "row" }, el("b", { text: label, style: "font-weight:400;color:var(--muted)" }), el("span", { text: String(n), style: "font-size:20px;font-family:'Noto Serif Thai',serif" }))));
+    });
+    return wrap;
+  }
+
   const PANELS = {
+    "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
+    "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
     "users": () => ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี ต้องได้รับอนุมัติจาก Manager Admin", panelUsers()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],

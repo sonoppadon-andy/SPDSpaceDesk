@@ -6,6 +6,9 @@ import managerList from "../lib/handlers/manager-list.js";
 import managerDecide from "../lib/handlers/manager-decide.js";
 import marketingMembers from "../lib/handlers/marketing-members.js";
 import marketingReview from "../lib/handlers/marketing-review.js";
+import marketingBookings from "../lib/handlers/marketing-bookings.js";
+import marketingBookingDecide from "../lib/handlers/marketing-booking-decide.js";
+import marketingDashboard from "../lib/handlers/marketing-dashboard.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -16,6 +19,9 @@ const ROUTES = {
   "manager-decide": managerDecide,
   "marketing-members": marketingMembers,
   "marketing-review": marketingReview,
+  "marketing-bookings": marketingBookings,
+  "marketing-booking-decide": marketingBookingDecide,
+  "marketing-dashboard": marketingDashboard,
 };
 
 export default function handler(req, res) {

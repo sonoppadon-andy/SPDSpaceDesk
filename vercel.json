@@ -108,6 +108,18 @@
     {
       "source": "/api/member/register",
       "destination": "/api/member?action=register"
+    },
+    {
+      "source": "/api/marketing/bookings",
+      "destination": "/api/staff?action=marketing-bookings"
+    },
+    {
+      "source": "/api/marketing/bookings/decide",
+      "destination": "/api/staff?action=marketing-booking-decide"
+    },
+    {
+      "source": "/api/marketing/dashboard",
+      "destination": "/api/staff?action=marketing-dashboard"
     }
   ]
 }
