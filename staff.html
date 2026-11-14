@@ -84,6 +84,25 @@
   .pending-tag{color:var(--warn);border-color:var(--warn)}
   .block,.req,th,td{border-color:var(--line)}
   .diff div{border-color:var(--line)}
+
+  /* ---- marketing dashboard (CI palette: navy, gold, silver, white) ---- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .kpi{border:1px solid var(--line);border-top:2px solid var(--accent);padding:16px 16px 14px;background:#fff}
+  .kpi .n{font-family:"Noto Serif Thai",Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;color:var(--ink)}
+  .kpi .l{font-size:13px;color:var(--muted);margin-top:6px}
+  .dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+  .card{border:1px solid var(--line);background:#fff;padding:18px}
+  .card h3{font-size:16px;font-weight:600;margin:0}
+  .card .sub2{font-size:13px;color:var(--muted);margin:2px 0 14px}
+  .bars{width:100%;height:auto;display:block}
+  .bars text{font-size:11px;fill:var(--muted)}
+  .gauge{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .gauge .pct{font-family:"Noto Serif Thai",Georgia,serif;font-size:30px;font-weight:600}
+  .recent{list-style:none;margin:0;padding:0}
+  .recent li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .recent li span{color:var(--muted);font-size:13px}
+  .recent li .tag{justify-self:end;align-self:center}
+  @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -162,6 +181,7 @@
     for (const k in (props || {})) {
       if (k === "class") n.className = props[k];
       else if (k === "text") n.textContent = props[k];
+      else if (k === "html") n.innerHTML = props[k];
       else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
       else n.setAttribute(k, props[k]);
     }
@@ -409,18 +429,66 @@
 
   function panelDashboard() {
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลด" }));
+    const thMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
     api("/api/marketing/dashboard").then((r) => {
       if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
       const d = r.data;
-      const items = [
-        ["ใบสมัครสมาชิกรอตรวจ", d.members_waiting],
-        ["คำขอจองรอการตลาดตรวจ", d.bookings_waiting],
-        ["คำขอจองรอผู้ตรวจสอบ", d.bookings_with_reviewer],
-        ["คำขอจองส่งกลับให้แก้ไข", d.bookings_returned],
-        ["คำขอจองที่อนุมัติแล้ว", d.bookings_approved],
-      ];
-      wrap.replaceChildren(...items.map(([label, n]) =>
-        el("div", { class: "row" }, el("b", { text: label, style: "font-weight:400;color:var(--muted)" }), el("span", { text: String(n), style: "font-size:20px;font-family:'Noto Serif Thai',serif" }))));
+
+      // KPI tiles
+      const kpi = (n, label) => el("div", { class: "kpi" }, el("div", { class: "n", text: String(n) }), el("div", { class: "l", text: label }));
+      const kpis = el("div", { class: "kpis" },
+        kpi(d.members_waiting, "ใบสมัครสมาชิกรอตรวจ"),
+        kpi(d.bookings_waiting, "คำขอจองรอการตลาดตรวจ"),
+        kpi(d.bookings_with_reviewer, "คำขอจองรอผู้ตรวจสอบ"),
+        kpi(d.bookings_approved, "คำขอจองที่อนุมัติแล้ว"));
+
+      // monthly bar chart (current month in gold)
+      const max = Math.max(1, ...d.monthly);
+      const W = 620, H = 220, pad = 28, bw = (W - pad * 2) / 12;
+      const now = new Date().getUTCMonth();
+      let svg = '<svg class="bars" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="คำขอจองรายเดือน ' + d.year + '">';
+      svg += '<line x1="' + pad + '" y1="' + (H - 26) + '" x2="' + (W - pad) + '" y2="' + (H - 26) + '" stroke="#BCBEBF"/>';
+      d.monthly.forEach((n, i) => {
+        const h = Math.round((n / max) * (H - 60));
+        const x = pad + i * bw + bw * 0.22, w = bw * 0.56, y = H - 26 - h;
+        svg += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" fill="' + (i === now ? "#C5A153" : "#202B49") + '"/>';
+        if (n) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 6) + '" text-anchor="middle" style="fill:#202B49">' + n + '</text>';
+        svg += '<text x="' + (pad + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + thMonths[i] + '</text>';
+      });
+      svg += '</svg>';
+      const chart = el("div", { class: "card" },
+        el("h3", { text: "คำขอจองรายเดือน " + d.year }),
+        el("p", { class: "sub2", text: "จำนวนคำขอที่ส่งเข้ามาในแต่ละเดือน" }),
+        el("div", { html: svg }));
+
+      // approval rate gauge
+      const decided = d.bookings_approved + d.bookings_rejected;
+      const rate = decided ? Math.round((d.bookings_approved / decided) * 100) : 0;
+      const C = 2 * Math.PI * 58;
+      const ring = '<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="อัตราการอนุมัติ ' + rate + ' เปอร์เซ็นต์">' +
+        '<circle cx="75" cy="75" r="58" fill="none" stroke="#E4E5E2" stroke-width="12"/>' +
+        '<circle cx="75" cy="75" r="58" fill="none" stroke="#C5A153" stroke-width="12" stroke-linecap="butt" stroke-dasharray="' + (C * rate / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 75 75)"/></svg>';
+      const gauge = el("div", { class: "card" },
+        el("h3", { text: "อัตราการอนุมัติ" }),
+        el("p", { class: "sub2", text: decided ? "จากคำขอที่ตัดสินแล้ว " + decided + " รายการ" : "ยังไม่มีคำขอที่ตัดสินแล้ว" }),
+        el("div", { class: "gauge" }, el("div", { html: ring }), el("div", { class: "pct", text: rate + "%" })));
+
+      // recent requests
+      const statusLabel = { pending_marketing: ["รอการตลาด", "pending-tag"], pending_reviewer: ["รอผู้ตรวจสอบ", ""], returned: ["ส่งกลับให้แก้ไข", "bad-tag"] };
+      const list = el("ul", { class: "recent" }, ...(d.recent.length ? d.recent.map((b) => {
+        const [lbl, cls] = statusLabel[b.status] || [b.status, ""];
+        return el("li", null,
+          el("div", null, el("b", { text: b.event_name }), el("span", { text: "  " + b.company }), el("br"),
+            el("span", { text: b.ref_code + " · " + b.area_id + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) })),
+          el("span", { class: "tag " + cls, text: lbl }));
+      }) : [el("li", null, el("span", { text: "ยังไม่มีคำขอที่รอดำเนินการ" }))]));
+      const recent = el("div", { class: "card", style: "grid-column:1/-1" },
+        el("h3", { text: "คำขอล่าสุดที่รอดำเนินการ" }),
+        el("p", { class: "sub2", text: "ดูรายละเอียดและตัดสินใจได้ที่เมนูคำขอจองพื้นที่" }),
+        list);
+
+      const grid = el("div", { class: "dash" }, chart, gauge, recent);
+      wrap.replaceChildren(kpis, grid);
     });
     return wrap;
   }
