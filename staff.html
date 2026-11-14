@@ -105,6 +105,26 @@
   .recent li .tag{justify-self:end;align-self:center}
   .recent li.go{cursor:pointer;transition:background .15s ease,box-shadow .15s ease;padding-left:12px}
   .recent li.go:hover,.recent li.go:focus-visible{background:#F6EFDD;box-shadow:inset 3px 0 0 #C5A153;outline:none}
+
+  /* ---- user management (grouped by role, actions on each row, reason in a dialog) ---- */
+  .grp{margin-top:26px}
+  .grp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--accent);padding-bottom:8px}
+  .grp-h h3{font-size:17px;font-weight:600;margin:0}
+  .grp-h .cnt{font-size:13px;color:var(--muted)}
+  .urow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line)}
+  .urow:hover{background:#F6EFDD;box-shadow:inset 3px 0 0 #C5A153}
+  .urow .who b{font-weight:600}
+  .urow .who span{display:block;color:var(--muted);font-size:13px}
+  .urow .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .urow .acts button{padding:7px 12px;font-size:14px}
+  .urow .none{font-size:13px;color:var(--muted)}
+  .empty{font-size:14px;color:var(--muted);padding:12px 10px}
+  dialog.udlg{border:1px solid var(--line);padding:22px;max-width:480px;width:calc(100% - 32px);background:#fff;color:var(--ink)}
+  dialog.udlg::backdrop{background:rgba(32,43,73,.42)}
+  dialog.udlg h3{font-family:"Noto Serif Thai",Georgia,serif;font-size:19px;margin:0 0 6px}
+  dialog.udlg .hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+  dialog.udlg .change{font-size:14px;margin:12px 0 0;padding:10px 12px;border-left:3px solid #C5A153;background:#F6F5F0}
+  dialog.udlg .row{justify-content:flex-end}
   @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
 </style>
 </head>
@@ -814,6 +834,128 @@
     return wrap;
   }
 
+
+  // ---- user management screen ----
+  const ROLE_GROUPS = [["admin", "แอดมิน"], ["marketing", "การตลาด"], ["reviewer", "ผู้ตรวจสอบ"], ["executive", "ผู้บริหารอาคาร"], ["manager_admin", "Manager Admin"]];
+  const ROLE_OPTIONS = ["marketing", "reviewer", "executive", "admin"];
+  const ROLE_TH = Object.fromEntries(ROLE_GROUPS);
+
+  function userDialog({ title, hint, change, confirmText, onConfirm }) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "udlg";
+    const msg = el("div", { class: "msg bad" });
+    const reason = el("textarea", { rows: "3", maxlength: "500", placeholder: "ระบุเหตุผลให้ Manager Admin พิจารณา" });
+    const confirm = el("button", { class: "primary", type: "button" }, confirmText);
+    confirm.onclick = async () => {
+      if (!reason.value.trim()) return say(msg, false, "กรุณาระบุเหตุผล");
+      confirm.disabled = true;
+      try {
+        const r = await onConfirm(reason.value.trim(), msg);
+        if (r && r.ok) dlg.close();
+      } finally { confirm.disabled = false; }
+    };
+    const cancel = el("button", { class: "ghost", type: "button", onclick: () => dlg.close() }, "ยกเลิก");
+    dlg.append(el("h3", { text: title }), el("p", { class: "hint", text: hint || "" }), change || "",
+      el("label", { text: "เหตุผล" }), reason, msg,
+      el("div", { class: "row" }, cancel, confirm));
+    dlg.addEventListener("close", () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    setTimeout(() => reason.focus(), 0);
+    return dlg;
+  }
+
+  function userRow(who, sub, tag, actions) {
+    return el("div", { class: "urow" },
+      el("div", { class: "who" }, el("b", { text: who }), el("span", { text: sub })),
+      el("div", { class: "acts" }, tag || "", ...actions));
+  }
+
+  function panelUsersNew() {
+    const wrap = el("div", { class: "block" }, loading());
+    (async () => {
+      const [c, pend] = await Promise.all([loadCatalog(), myPending()]);
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const waiting = new Set(pend.map((q) => q.payload?.email).filter(Boolean));
+      const pendingTag = el("span", { class: "tag pending-tag", text: "รออนุมัติ" });
+
+      // add staff
+      const addBtn = el("button", { class: "primary sm", type: "button", onclick: () => {
+        const email = el("input", { type: "email", placeholder: "name@singhaestate.co.th" });
+        const name = el("input", { type: "text", placeholder: "ชื่อที่แสดง" });
+        const role = el("select", null, ...ROLE_OPTIONS.map((v) => el("option", { value: v, text: ROLE_TH[v] })));
+        const dlg = userDialog({ title: "เพิ่มเจ้าหน้าที่", hint: "บัญชีต้องเป็นอีเมล @singhaestate.co.th", confirmText: "ส่งคำขอ",
+          change: el("div", null, el("label", { text: "อีเมล" }), email, el("label", { text: "บทบาท" }), role, el("label", { text: "ชื่อที่แสดง" }), name),
+          onConfirm: async (reason, m) => submitChange({ kind: "staff_create", reason, payload: { email: email.value, role: role.value, display_name: name.value } }, m) });
+        return dlg;
+      } }, "+ เพิ่มเจ้าหน้าที่");
+
+      // staff grouped by role
+      const staffGroups = ROLE_GROUPS.map(([role, label]) => {
+        const members = c.staff.filter((s) => s.role === role);
+        const rows = members.map((s) => {
+          const isMgr = s.role === "manager_admin";
+          const isWaiting = waiting.has(s.email);
+          const tag = isWaiting ? pendingTag : el("span", { class: "tag " + (s.active ? "ok-tag" : ""), text: s.active ? "ใช้งาน" : "ระงับ" });
+          const sub = s.email;
+          if (isMgr) return userRow(s.display_name || s.email, sub, tag, [el("span", { class: "none", text: "จัดการโดยผู้ดูแลระบบ" })]);
+          if (isWaiting) return userRow(s.display_name || s.email, sub, tag, [el("span", { class: "none", text: "มีคำขอรออยู่" })]);
+          const edit = el("button", { class: "ghost sm", type: "button", onclick: () => {
+            const nameIn = el("input", { type: "text", value: s.display_name || "" });
+            const roleIn = el("select", null, ...ROLE_OPTIONS.map((v) => el("option", { value: v, text: ROLE_TH[v], selected: v === s.role ? "selected" : null })));
+            const preview = el("p", { class: "change", text: "ยังไม่มีการเปลี่ยนแปลง" });
+            const update = () => { preview.textContent = (roleIn.value !== s.role || nameIn.value !== (s.display_name || ""))
+              ? "จาก: " + ROLE_TH[s.role] + " / " + (s.display_name || "-") + "   →   เป็น: " + ROLE_TH[roleIn.value] + " / " + (nameIn.value || "-")
+              : "ยังไม่มีการเปลี่ยนแปลง"; };
+            roleIn.onchange = update; nameIn.oninput = update;
+            userDialog({ title: "แก้ไข " + (s.display_name || s.email), hint: s.email, confirmText: "ส่งคำขอแก้ไข",
+              change: el("div", null, el("label", { text: "บทบาท" }), roleIn, el("label", { text: "ชื่อที่แสดง" }), nameIn, preview),
+              onConfirm: async (reason, m) => submitChange({ kind: "staff_update", reason, payload: { email: s.email, role: roleIn.value, display_name: nameIn.value } }, m) });
+          } }, "แก้ไข");
+          const toggle = s.active
+            ? el("button", { class: "ghost sm", type: "button", onclick: () => userDialog({ title: "ระงับ " + (s.display_name || s.email), hint: "ระงับคือปิดสิทธิ์ ไม่ลบข้อมูล ประวัติการจองยังอยู่", confirmText: "ส่งคำขอระงับ",
+                onConfirm: async (reason, m) => submitChange({ kind: "user_suspend", reason, payload: { target: "staff", email: s.email } }, m) }) }, "ระงับ")
+            : el("button", { class: "ghost sm", type: "button", onclick: () => userDialog({ title: "เปิดใช้งาน " + (s.display_name || s.email), hint: "คืนสิทธิ์การเข้าใช้งานให้บัญชีนี้", confirmText: "ส่งคำขอเปิดใช้งาน",
+                onConfirm: async (reason, m) => submitChange({ kind: "user_restore", reason, payload: { target: "staff", email: s.email } }, m) }) }, "เปิดใช้งาน");
+          return userRow(s.display_name || s.email, sub, tag, [edit, toggle]);
+        });
+        return el("div", { class: "grp" },
+          el("div", { class: "grp-h" }, el("h3", { text: label }), el("span", { class: "cnt", text: members.length + " คน" })),
+          rows.length ? rows : el("p", { class: "empty", text: "ยังไม่มีบัญชีในบทบาทนี้" }));
+      });
+
+      // members split by status
+      const activeM = c.members.filter((m) => m.status !== "suspended");
+      const suspendedM = c.members.filter((m) => m.status === "suspended");
+      const memberRow = (m) => {
+        const isWaiting = waiting.has(m.email);
+        const isSusp = m.status === "suspended";
+        const tag = isWaiting ? pendingTag : el("span", { class: "tag " + (isSusp ? "" : "ok-tag"), text: isSusp ? "ระงับ" : (m.status === "approved" ? "อนุมัติแล้ว" : "รอตรวจ") });
+        const btn = isWaiting ? el("span", { class: "none", text: "มีคำขอรออยู่" })
+          : isSusp
+            ? el("button", { class: "ghost sm", type: "button", onclick: () => userDialog({ title: "เปิดใช้งาน " + m.company_name, hint: m.email, confirmText: "ส่งคำขอเปิดใช้งาน",
+                onConfirm: async (reason, mm) => submitChange({ kind: "user_restore", reason, payload: { target: "member", email: m.email } }, mm) }) }, "เปิดใช้งาน")
+            : el("button", { class: "ghost sm", type: "button", onclick: () => userDialog({ title: "ระงับ " + m.company_name, hint: m.email, confirmText: "ส่งคำขอระงับ",
+                onConfirm: async (reason, mm) => submitChange({ kind: "user_suspend", reason, payload: { target: "member", email: m.email } }, mm) }) }, "ระงับ");
+        return userRow(m.company_name, m.email, tag, [btn]);
+      };
+      const memberGroups = [
+        el("div", { class: "grp" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิกที่ใช้งานอยู่" }), el("span", { class: "cnt", text: activeM.length + " ราย" })),
+          activeM.length ? activeM.map(memberRow) : el("p", { class: "empty", text: "ยังไม่มีสมาชิกที่ใช้งาน" })),
+        el("div", { class: "grp" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิกที่ถูกระงับ" }), el("span", { class: "cnt", text: suspendedM.length + " ราย" })),
+          suspendedM.length ? suspendedM.map(memberRow) : el("p", { class: "empty", text: "ไม่มีสมาชิกที่ถูกระงับ" })),
+      ];
+
+      wrap.replaceChildren(
+        el("div", { class: "grp-h", style: "border-bottom:0;padding-bottom:0" }, el("h3", { text: "เจ้าหน้าที่" }), addBtn),
+        el("p", { class: "note", text: "การเปลี่ยนแปลงทุกรายการจะรอ Manager Admin อนุมัติ การระงับคือการปิดสิทธิ์ ไม่ลบข้อมูล" }),
+        ...staffGroups,
+        el("div", { style: "margin-top:34px" }, el("div", { class: "grp-h" }, el("h3", { text: "สมาชิก" }), el("span", { class: "cnt", text: c.members.length + " ราย" }))),
+        ...memberGroups);
+    })();
+    return wrap;
+  }
+
   const PANELS = {
     "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
     "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
@@ -822,7 +964,7 @@
     "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
     "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
-    "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", el("div", null, panelStaffAndMembers(), el("h3", { text: "เพิ่มเจ้าหน้าที่ใหม่", style: "margin-top:24px" }), panelUsers())],
+    "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่แยกตามบทบาท และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", panelUsersNew()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
     "my-requests": () => ["คำขอของฉัน", "ติดตามสถานะคำขอทั้งหมดที่คุณส่ง", panelMyRequests()],
     "pending": () => ["คำขอจากแอดมิน", "ตรวจข้อมูลเดิมและข้อมูลใหม่ก่อนตัดสินใจ", panelPending(false)],
