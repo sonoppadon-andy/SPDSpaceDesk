@@ -38,10 +38,6 @@
       "destination": "/member.html"
     },
     {
-      "source": "/api/member/me",
-      "destination": "/api/member?action=me"
-    },
-    {
       "source": "/api/config",
       "destination": "/api/system?action=config"
     },
@@ -60,10 +56,6 @@
     {
       "source": "/api/auth/member/verify-otp",
       "destination": "/api/member?action=verify-otp"
-    },
-    {
-      "source": "/api/member/register",
-      "destination": "/api/member?action=register"
     },
     {
       "source": "/api/staff/me",
@@ -92,6 +84,30 @@
     {
       "source": "/api/marketing/review",
       "destination": "/api/staff?action=marketing-review"
+    },
+    {
+      "source": "/api/member/me",
+      "destination": "/api/member?action=me"
+    },
+    {
+      "source": "/api/member/resubmit",
+      "destination": "/api/member?action=resubmit"
+    },
+    {
+      "source": "/api/member/docs",
+      "destination": "/api/member?action=docs"
+    },
+    {
+      "source": "/api/member/availability",
+      "destination": "/api/member?action=availability"
+    },
+    {
+      "source": "/api/member/bookings",
+      "destination": "/api/member?action=bookings"
+    },
+    {
+      "source": "/api/member/register",
+      "destination": "/api/member?action=register"
     }
   ]
 }
