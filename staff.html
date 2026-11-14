@@ -102,6 +102,8 @@
   .recent li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   .recent li span{color:var(--muted);font-size:13px}
   .recent li .tag{justify-self:end;align-self:center}
+  .recent li.go{cursor:pointer;transition:background .15s ease,box-shadow .15s ease;padding-left:12px}
+  .recent li.go:hover,.recent li.go:focus-visible{background:#F6EFDD;box-shadow:inset 3px 0 0 #C5A153;outline:none}
   @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
 </style>
 </head>
@@ -514,7 +516,8 @@
       const statusLabel = { pending_marketing: ["รอการตลาด", "pending-tag"], pending_reviewer: ["รอผู้ตรวจสอบ", ""], returned: ["ส่งกลับให้แก้ไข", "bad-tag"] };
       const list = el("ul", { class: "recent" }, ...(d.recent.length ? d.recent.map((b) => {
         const [lbl, cls] = statusLabel[b.status] || [b.status, ""];
-        return el("li", { style: "cursor:pointer", onclick: () => { ADM.focusRef = b.ref_code; openPanel("bookings", "คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ"); } },
+        const go = () => { ADM.focusRef = b.ref_code; openPanel("bookings", "คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ"); };
+        return el("li", { class: "go", tabindex: "0", role: "button", onclick: go, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } } },
           el("div", null, el("b", { text: b.event_name }), el("span", { text: "  " + b.company }), el("br"),
             el("span", { text: b.ref_code + " · " + b.area_id + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) })),
           el("span", { class: "tag " + cls, text: lbl }));
