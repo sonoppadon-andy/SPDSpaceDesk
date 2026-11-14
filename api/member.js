@@ -7,6 +7,9 @@ import memberResubmit from "../lib/handlers/member-resubmit.js";
 import memberDocs from "../lib/handlers/member-docs.js";
 import memberAvailability from "../lib/handlers/member-availability.js";
 import memberBookings from "../lib/handlers/member-bookings.js";
+import applicantRequestOtp from "../lib/handlers/applicant-request-otp.js";
+import applicantVerifyOtp from "../lib/handlers/applicant-verify-otp.js";
+import applicantMe from "../lib/handlers/applicant-me.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -18,6 +21,9 @@ const ROUTES = {
   docs: memberDocs,
   availability: memberAvailability,
   bookings: memberBookings,
+  "applicant-request-otp": applicantRequestOtp,
+  "applicant-verify-otp": applicantVerifyOtp,
+  "applicant-me": applicantMe,
 };
 
 export default function handler(req, res) {

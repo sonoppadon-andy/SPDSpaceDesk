@@ -132,6 +132,30 @@
     {
       "source": "/api/marketing/member-history",
       "destination": "/api/staff?action=marketing-member-history"
+    },
+    {
+      "source": "/applicant",
+      "destination": "/applicant.html"
+    },
+    {
+      "source": "/api/applicant/request-otp",
+      "destination": "/api/member?action=applicant-request-otp"
+    },
+    {
+      "source": "/api/applicant/verify-otp",
+      "destination": "/api/member?action=applicant-verify-otp"
+    },
+    {
+      "source": "/api/applicant/me",
+      "destination": "/api/member?action=applicant-me"
+    },
+    {
+      "source": "/api/applicant/resubmit",
+      "destination": "/api/member?action=resubmit"
+    },
+    {
+      "source": "/api/applicant/docs",
+      "destination": "/api/member?action=docs"
     }
   ]
 }
