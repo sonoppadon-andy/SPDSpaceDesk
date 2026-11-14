@@ -138,7 +138,6 @@
       <label for="r_taxid">เลขผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
       <input id="r_taxid" type="text" inputmode="numeric" maxlength="13">
       <label class="check"><input type="checkbox" id="r_doc"><span>ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว</span></label>
-      <div class="box" id="cf-register"></div>
       <button id="submit-register" class="btn" type="button">ส่งใบสมัคร</button>
     </div>
 
@@ -268,12 +267,9 @@
   $("resend").onclick = () => { $("step-otp").hidden = true; $("step-email").hidden = false; $("code").value = ""; say(""); };
 
   // the sign-up widget is rendered only when the form is opened (it is hidden until then)
-  $("toggle-register").onclick = () => {
-    $("register").hidden = !$("register").hidden;
-    if (!$("register").hidden) mountTurnstile("cf-register", "register");
-  };
+  $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
 
-  $("submit-register").onclick = () => { if (needsCheck("register")) return; return withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
+  $("submit-register").onclick = () => { if (needsCheck("login")) return; return withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
     const r = await post("/api/member/register", {
       companyName: $("r_company").value,
       address: $("r_address").value,
@@ -281,11 +277,11 @@
       email: $("r_email").value,
       taxId: $("r_taxid").value,
       docChecklist: { contractDocsReady: $("r_doc").checked },
-      turnstileToken: tokenFor("register"),
+      turnstileToken: tokenFor("login"),
     });
     if (r.ok) return say("ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + r.data.refCode + "\nฝ่ายการตลาดจะแจ้งผลทางอีเมล", "ok");
     if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
-    resetTurnstile("register");
+    resetTurnstile("login");
     say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad");
   }); };
 
