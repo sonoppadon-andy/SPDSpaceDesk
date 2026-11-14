@@ -154,12 +154,12 @@
       ["คำขอของฉัน", "ติดตามสถานะ", "my-requests"]
     ], note: "ทุกการเปลี่ยนแปลงของแอดมินจะรอ Manager Admin อนุมัติก่อนมีผล และแอดมินไม่สามารถเห็นข้อมูลการจองได้" },
     marketing: { th: "การตลาด", items: [
+      ["Dashboard", "ภาพรวมงานการตลาด", "dashboard"],
       ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", "members"],
       ["คำขอจองพื้นที่", "ตรวจ ปรับ และส่งต่อคำขอ", "bookings"],
       ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
       ["การชำระเงิน", "", null],
       ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน", null],
-      ["Dashboard", "ภาพรวม", "dashboard"]
     ] },
     reviewer: { th: "ผู้ตรวจสอบ", items: [
       ["คำขอรอตรวจ", "", null], ["Dashboard", "ภาพรวม", null]
@@ -172,6 +172,36 @@
       ["ประวัติการตัดสินใจ", "", "history"]
     ], note: "ข้อมูลเดิมและข้อมูลใหม่แสดงเทียบกันก่อนทุกการอนุมัติ" }
   };
+
+  // ----- waiting feedback: every button shows "..." until the server answers -----
+  let inflight = 0, releaseTimer = null;
+  const origFetch = window.fetch.bind(window);
+  window.fetch = (...args) => {
+    inflight++; clearTimeout(releaseTimer);
+    return origFetch(...args).finally(() => { inflight--; if (inflight === 0) releaseSoon(120); });
+  };
+  function releaseSoon(ms) {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { if (inflight === 0) releaseAll(); }, ms);
+  }
+  function releaseAll() {
+    document.querySelectorAll('button[data-busy="1"]').forEach((b) => {
+      b.disabled = false; b.removeAttribute("data-busy");
+      const d = b.querySelector(".dots"); if (d) d.remove();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("button");
+    if (!b || b.disabled || b.getAttribute("role") === "tab") return;
+    // disable after the click finishes so the page's own handler still runs
+    setTimeout(() => {
+      if (b.disabled) return;
+      b.dataset.busy = "1"; b.disabled = true;
+      const d = document.createElement("span"); d.className = "dots";
+      d.innerHTML = "<i></i><i></i><i></i>"; b.append(d);
+      releaseSoon(1500);
+    }, 0);
+  }, true);
 
   const $ = (id) => document.getElementById(id);
   let sb = null, me = null, current = null;
@@ -397,6 +427,7 @@
   }
 
   function panelBookings() {
+    const focus = ADM.focusRef; ADM.focusRef = null;
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
     async function load() {
@@ -417,6 +448,11 @@
             note));
       });
       wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอจองรอการตลาดตรวจ" })]));
+      if (focus) {
+        const hit = [...wrap.querySelectorAll("p")].find((p) => p.textContent.includes(focus));
+        if (hit) { const card = hit.closest(".req"); card.style.background = "#F6EFDD"; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else say(msg, false, "คำขอ " + focus + " ไม่ได้อยู่ที่การตลาดแล้ว");
+      }
     }
     async function decide(id, action, note) {
       const r = await api("/api/marketing/bookings/decide", { method: "POST", body: { id, action, note } });
@@ -478,7 +514,7 @@
       const statusLabel = { pending_marketing: ["รอการตลาด", "pending-tag"], pending_reviewer: ["รอผู้ตรวจสอบ", ""], returned: ["ส่งกลับให้แก้ไข", "bad-tag"] };
       const list = el("ul", { class: "recent" }, ...(d.recent.length ? d.recent.map((b) => {
         const [lbl, cls] = statusLabel[b.status] || [b.status, ""];
-        return el("li", null,
+        return el("li", { style: "cursor:pointer", onclick: () => { ADM.focusRef = b.ref_code; openPanel("bookings", "คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ"); } },
           el("div", null, el("b", { text: b.event_name }), el("span", { text: "  " + b.company }), el("br"),
             el("span", { text: b.ref_code + " · " + b.area_id + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) })),
           el("span", { class: "tag " + cls, text: lbl }));

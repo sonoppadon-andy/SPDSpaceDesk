@@ -146,6 +146,36 @@
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
+  // ----- waiting feedback: every button shows "..." until the server answers -----
+  let inflight = 0, releaseTimer = null;
+  const origFetch = window.fetch.bind(window);
+  window.fetch = (...args) => {
+    inflight++; clearTimeout(releaseTimer);
+    return origFetch(...args).finally(() => { inflight--; if (inflight === 0) releaseSoon(120); });
+  };
+  function releaseSoon(ms) {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { if (inflight === 0) releaseAll(); }, ms);
+  }
+  function releaseAll() {
+    document.querySelectorAll('button[data-busy="1"]').forEach((b) => {
+      b.disabled = false; b.removeAttribute("data-busy");
+      const d = b.querySelector(".dots"); if (d) d.remove();
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("button");
+    if (!b || b.disabled || b.getAttribute("role") === "tab") return;
+    // disable after the click finishes so the page's own handler still runs
+    setTimeout(() => {
+      if (b.disabled) return;
+      b.dataset.busy = "1"; b.disabled = true;
+      const d = document.createElement("span"); d.className = "dots";
+      d.innerHTML = "<i></i><i></i><i></i>"; b.append(d);
+      releaseSoon(1500);
+    }, 0);
+  }, true);
+
   const $ = (id) => document.getElementById(id);
   let sb = null, token = null, member = null, areas = [], editingId = null;
 
@@ -285,11 +315,14 @@
 
   let previewTimer = null;
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(updatePreview, 350); }
+  let previewSeq = 0;
   async function updatePreview() {
     const { areaId, startDate, endDate } = bookingInput();
     const box = $("preview");
+    const seq = ++previewSeq;
     if (!areaId || !startDate || !endDate || endDate < startDate) { box.hidden = true; return; }
     const r = await api("/api/member/availability?area=" + encodeURIComponent(areaId) + "&start=" + startDate + "&end=" + endDate);
+    if (seq !== previewSeq) return; // a newer change or a reset happened meanwhile
     box.hidden = false;
     if (!r.ok) { box.innerHTML = '<span style="color:var(--bad)">' + esc(errText(r)) + "</span>"; return; }
     const parts = [];
@@ -313,12 +346,14 @@
       ? await api("/api/member/bookings", { method: "PATCH", body: { id: editingId, ...body } })
       : await api("/api/member/bookings", { method: "POST", body });
     if (!r.ok) return say($("msg"), errText(r), "bad");
-    say($("msg"), editingId ? "แก้ไขคำขอแล้ว" : "ส่งคำขอจองแล้ว รหัส " + (r.data.refCode || ""), "ok");
     resetBookingForm();
+    say($("msg"), "", "");
     loadBookings();
   };
 
   function resetBookingForm() {
+    clearTimeout(previewTimer);
+    previewSeq++;
     editingId = null;
     $("formTitle").textContent = "ยื่นคำขอจองพื้นที่";
     $("bEvent").value = ""; $("bStart").value = ""; $("bEnd").value = "";
