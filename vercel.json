@@ -128,6 +128,10 @@
     {
       "source": "/api/admin/catalog",
       "destination": "/api/staff?action=admin-catalog"
+    },
+    {
+      "source": "/api/marketing/member-history",
+      "destination": "/api/staff?action=marketing-member-history"
     }
   ]
 }

@@ -215,6 +215,7 @@
     marketing: { th: "การตลาด", items: [
       ["Dashboard", "ภาพรวมงานการตลาด", "dashboard"],
       ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", "members"],
+      ["ประวัติสมาชิก", "สถานะและการเปลี่ยนแปลงของสมาชิก", "member-history"],
       ["คำขอจองพื้นที่", "ตรวจ ปรับ และส่งต่อคำขอ", "bookings"],
       ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
       ["การชำระเงิน", "", null],
@@ -968,6 +969,37 @@
     return wrap;
   }
 
+  function panelMemberHistory() {
+    const wrap = el("div", { class: "block" }, loading());
+    const ACTION = { submit: "ส่งใบสมัคร", approve: "อนุมัติ", return: "ส่งกลับให้แก้ไข", reject: "ไม่อนุมัติ", resubmit: "ส่งกลับมาตรวจใหม่", suspend: "ระงับ", restore: "เปิดใช้งาน" };
+    const STATE = { pending_marketing: "รอตรวจ", needs_fix: "ส่งกลับให้แก้ไข", approved: "อนุมัติแล้ว", rejected: "ไม่อนุมัติ", suspended: "ระงับ" };
+    let all = [];
+    const search = el("input", { type: "text", placeholder: "ค้นหาชื่อบริษัท หรือรหัสอ้างอิง", style: "max-width:320px" });
+    const body = el("div", null);
+    function draw() {
+      const q = search.value.trim().toLowerCase();
+      const rows = all.filter((h) => !q || (h.company + " " + h.ref_code).toLowerCase().includes(q));
+      body.replaceChildren(rows.length
+        ? el("div", { style: "overflow-x:auto" }, el("table", null,
+            el("thead", null, el("tr", null, ...["วันที่", "บริษัท", "รหัส", "จาก", "เป็น", "การกระทำ", "ผู้ดำเนินการ", "หมายเหตุ"].map((h) => el("th", { text: h })))),
+            el("tbody", null, ...rows.map((h) => el("tr", null,
+              el("td", { text: fmt(h.created_at) }), el("td", { text: h.company }), el("td", { text: h.ref_code }),
+              el("td", { text: STATE[h.from_status] || (h.from_status ? h.from_status : "-") }),
+              el("td", { text: STATE[h.to_status] || h.to_status, style: "font-weight:600" }),
+              el("td", { text: ACTION[h.action] || h.action }),
+              el("td", { text: h.actor_name || "-" }), el("td", { text: h.note || "" }))))))
+        : el("p", { class: "note", text: "ไม่มีประวัติที่ตรงกับการค้นหา" }));
+    }
+    search.oninput = draw;
+    api("/api/marketing/member-history?limit=300").then((r) => {
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      all = r.data.history || [];
+      wrap.replaceChildren(el("div", { class: "row" }, search), el("p", { class: "note", text: "แสดงการเปลี่ยนสถานะล่าสุดก่อน (สูงสุด 300 รายการ)" }), body);
+      draw();
+    });
+    return wrap;
+  }
+
   const PANELS = {
     "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
     "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
@@ -975,6 +1007,7 @@
     "layouts": () => ["ผังพื้นที่", "อัปโหลดผังของแต่ละพื้นที่", panelLayouts()],
     "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
     "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
+    "member-history": () => ["ประวัติสมาชิก", "สถานะและการเปลี่ยนแปลงของสมาชิกทั้งหมด", panelMemberHistory()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
     "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่แยกตามบทบาท และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", panelUsersNew()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
