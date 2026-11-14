@@ -146,10 +146,10 @@
   const ROLES = {
     admin: { th: "แอดมิน", items: [
       ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี", "users"],
-      ["Price List", "ขอเพิ่มหรือแก้ไขรายปี", null],
-      ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่", null],
-      ["รหัสรายได้และส่วนลด", "ขอแก้ไข", null],
-      ["เอกสารอ้างอิง", "ขอแก้ไข", null],
+      ["Price List", "ขอเพิ่มหรือแก้ไขรายปี", "prices"],
+      ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่", "layouts"],
+      ["รหัสรายได้และส่วนลด", "ขอแก้ไข", "codes"],
+      ["เอกสารอ้างอิง", "ขอแก้ไข", "refdocs"],
       ["ปิดหรือเปิดระบบ", "ขอปรับปรุงระบบ", "maintenance"],
       ["คำขอของฉัน", "ติดตามสถานะ", "my-requests"]
     ], note: "ทุกการเปลี่ยนแปลงของแอดมินจะรอ Manager Admin อนุมัติก่อนมีผล และแอดมินไม่สามารถเห็นข้อมูลการจองได้" },
@@ -179,6 +179,7 @@
   function el(tag, props, ...kids) {
     const n = document.createElement(tag);
     for (const k in (props || {})) {
+      if (props[k] === null || props[k] === undefined || props[k] === false) continue;
       if (k === "class") n.className = props[k];
       else if (k === "text") n.textContent = props[k];
       else if (k === "html") n.innerHTML = props[k];
@@ -493,11 +494,236 @@
     return wrap;
   }
 
+
+  // ----- admin catalog helpers -----
+  const ADM = { catalog: null, year: new Date().getUTCFullYear() };
+  const reasonBox = () => el("textarea", { placeholder: "เหตุผลของการขอเปลี่ยนแปลง (จำเป็น)" });
+  async function loadCatalog(year) {
+    const r = await api("/api/admin/catalog?year=" + (year || ADM.year));
+    if (!r.ok) return null;
+    ADM.catalog = r.data; ADM.year = r.data.year; return r.data;
+  }
+  async function submitChange(body, msgNode) {
+    const r = await api("/api/admin/changes", { method: "POST", body });
+    say(msgNode, r.ok, r.ok ? "ส่งคำขอแล้ว รอ Manager Admin อนุมัติ" : errText(r));
+    return r;
+  }
+  async function uploadFile(target, file, msgNode) {
+    const mime = file.type;
+    const u = await api("/api/admin/files", { method: "POST", body: { op: "upload-url", target, filename: file.name, mime, size: file.size } });
+    if (!u.ok) { say(msgNode, false, errText(u)); return null; }
+    const bucket = target === "layout" ? "layouts" : "reference-docs";
+    const { error } = await sb.storage.from(bucket).uploadToSignedUrl(u.data.path, u.data.token, file, { contentType: mime });
+    if (error) { say(msgNode, false, "อัปโหลดไม่สำเร็จ กรุณาลองใหม่"); return null; }
+    return { path: u.data.path, filename: u.data.filename, mime };
+  }
+  const loading = () => el("p", { class: "loading", text: "กำลังโหลดข้อมูล" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")));
+  const num = (v) => Number(v || 0);
+
+  function panelPrices() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    const yearIn = el("input", { type: "number", value: String(ADM.year), style: "max-width:140px" });
+    async function draw(year) {
+      const c = await loadCatalog(year);
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const cur = Object.fromEntries(c.prices.map((p) => [p.area_id, p]));
+      const prev = Object.fromEntries(c.previousPrices.map((p) => [p.area_id, p]));
+      const rows = c.areas.filter((a) => a.active).map((a) => {
+        const src = cur[a.id] || prev[a.id] || {};
+        const inputs = {
+          day_rate: el("input", { type: "number", min: "0", value: num(src.day_rate), style: "width:90px" }),
+          day_deposit: el("input", { type: "number", min: "0", value: num(src.day_deposit), style: "width:90px" }),
+          week_rate: el("input", { type: "number", min: "0", value: num(src.week_rate), style: "width:90px" }),
+          week_deposit: el("input", { type: "number", min: "0", value: num(src.week_deposit), style: "width:90px" }),
+          half_day_rate: el("input", { type: "number", min: "0", value: num(src.half_day_rate), style: "width:90px" }),
+          month_rate: el("input", { type: "number", min: "0", value: num(src.month_rate), style: "width:90px" }),
+        };
+        return { area: a, inputs };
+      });
+      const table = el("table", null,
+        el("thead", null, el("tr", null, ...["พื้นที่", "รายวัน", "ประกันรายวัน", "รายสัปดาห์", "ประกันรายสัปดาห์", "ครึ่งวัน", "รายเดือน"].map((h) => el("th", { text: h })))),
+        el("tbody", null, ...rows.map((r) => el("tr", null, el("td", { text: r.area.name }),
+          el("td", null, r.inputs.day_rate), el("td", null, r.inputs.day_deposit),
+          el("td", null, r.inputs.week_rate), el("td", null, r.inputs.week_deposit),
+          el("td", null, r.inputs.half_day_rate), el("td", null, r.inputs.month_rate)))));
+      const reason = reasonBox();
+      const copyBtn = el("button", { class: "ghost", type: "button", onclick: () => draw(Number(yearIn.value)) }, "โหลดปีนี้");
+      const sendBtn = el("button", { class: "primary", type: "button", onclick: async () => {
+        const items = rows.map((r) => ({ area_id: r.area.id,
+          day_rate: r.inputs.day_rate.value, day_deposit: r.inputs.day_deposit.value,
+          week_rate: r.inputs.week_rate.value, week_deposit: r.inputs.week_deposit.value,
+          half_day_rate: r.inputs.half_day_rate.value, month_rate: r.inputs.month_rate.value }));
+        await submitChange({ kind: "price_list_publish", reason: reason.value, payload: { year: Number(yearIn.value), items } }, msg);
+      } }, "ส่งคำขอเผยแพร่ Price List");
+      wrap.replaceChildren(
+        el("div", { class: "row" }, el("label", { text: "ปี" }), yearIn, copyBtn),
+        el("p", { class: "note", text: "ช่องว่างจะเติมจากปีก่อนหน้าให้อัตโนมัติ แก้ไขแล้วส่งคำขอ ฝ่ายบริหารจะเปรียบเทียบกับของเดิมก่อนอนุมัติ" }),
+        el("div", { style: "overflow-x:auto" }, table),
+        el("label", { text: "เหตุผล" }), reason,
+        el("div", { class: "row" }, sendBtn), msg);
+    }
+    draw(ADM.year);
+    return wrap;
+  }
+
+  function panelLayouts() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    loadCatalog().then((c) => {
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const current = Object.fromEntries(c.layouts.map((l) => [l.area_id, l]));
+      const sel = el("select", null, ...c.areas.map((a) => el("option", { value: a.id, text: a.name + (current[a.id] ? " (มีผังแล้ว)" : "") })));
+      const file = el("input", { type: "file", accept: "application/pdf,image/jpeg,image/png" });
+      const reason = reasonBox();
+      wrap.replaceChildren(
+        el("p", { class: "note", text: "อัปโหลดได้เฉพาะ PDF หรือรูปภาพ (JPG, PNG) ไม่เกิน 20 MB" }),
+        el("label", { text: "พื้นที่" }), sel,
+        el("label", { text: "ไฟล์ผัง" }), file,
+        el("label", { text: "เหตุผล" }), reason,
+        el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
+          const f = file.files[0];
+          if (!f) return say(msg, false, "กรุณาเลือกไฟล์");
+          const up = await uploadFile("layout", f, msg);
+          if (!up) return;
+          await submitChange({ kind: "layout_upload", reason: reason.value, payload: { area_id: sel.value, path: up.path, filename: up.filename, mime: up.mime } }, msg);
+        } }, "ส่งคำขอเปลี่ยนผัง")), msg,
+        el("h3", { text: "ผังที่ใช้อยู่", style: "margin-top:20px" }),
+        el("table", null, el("thead", null, el("tr", null, el("th", { text: "พื้นที่" }), el("th", { text: "ไฟล์" }), el("th", { text: "อัปเดตล่าสุด" }))),
+          el("tbody", null, ...c.areas.filter((a) => current[a.id]).map((a) => el("tr", null,
+            el("td", { text: a.name }), el("td", { text: current[a.id].filename }), el("td", { text: fmt(current[a.id].updated_at) }))))));
+    });
+    return wrap;
+  }
+
+  function panelCodes() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    const dmsg = el("div", { class: "msg" });
+    loadCatalog().then((c) => {
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const codeRows = c.revenueCodes.map((rc) => {
+        const code = el("input", { type: "text", value: rc.code, style: "width:90px" });
+        const name = el("input", { type: "text", value: rc.name, style: "width:220px" });
+        const pc = el("input", { type: "text", value: rc.pc, style: "width:110px" });
+        const reason = el("input", { type: "text", placeholder: "เหตุผล", style: "width:160px" });
+        return el("tr", null, el("td", { text: rc.key }), el("td", null, code), el("td", null, name), el("td", null, pc), el("td", null, reason),
+          el("td", null, el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "revenue_code",
+            reason: reason.value, payload: { key: rc.key, code: code.value, name: name.value, pc: pc.value, description: rc.description || "" } }, msg) }, "ขอแก้ไข")));
+      });
+      const dName = el("input", { type: "text", placeholder: "ชื่อส่วนลด" });
+      const dType = el("select", null, el("option", { value: "percent", text: "เปอร์เซ็นต์" }), el("option", { value: "amount", text: "จำนวนเงิน" }));
+      const dValue = el("input", { type: "number", min: "0", value: "10", style: "width:100px" });
+      const dScope = el("select", null, el("option", { value: "all", text: "ทุกหมวด" }), el("option", { value: "category", text: "เฉพาะหมวด" }));
+      const dCat = el("select", null, ...["primary", "secondary", "minor"].map((v) => el("option", { value: v, text: v })));
+      const dReason = reasonBox();
+      wrap.replaceChildren(
+        el("h3", { text: "รหัสรายได้" }),
+        el("div", { style: "overflow-x:auto" }, el("table", null,
+          el("thead", null, el("tr", null, ...["รายการ", "รหัส", "ชื่อ", "Profit Center", "เหตุผล", ""].map((h) => el("th", { text: h })))),
+          el("tbody", null, ...codeRows))),
+        msg,
+        el("h3", { text: "ส่วนลด", style: "margin-top:24px" }),
+        el("p", { class: "note", text: "ฝ่ายการตลาดเลือกส่วนลดให้แต่ละคำขอจองได้ ระบบยังไม่มีวันที่หมดอายุหรือเพดาน" }),
+        el("div", { class: "row" }, dName, dType, dValue, dScope, dCat),
+        el("label", { text: "เหตุผล" }), dReason,
+        el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: () => submitChange({ kind: "discount", reason: dReason.value,
+          payload: { name: dName.value, type: dType.value, value: dValue.value, scope: dScope.value, category: dScope.value === "category" ? dCat.value : "", active: true } }, dmsg) }, "ส่งคำขอเพิ่มส่วนลด")),
+        dmsg,
+        el("h3", { text: "รายการส่วนลด", style: "margin-top:16px" }),
+        c.discounts.length ? el("table", null,
+          el("thead", null, el("tr", null, ...["ชื่อ", "ประเภท", "ค่า", "ขอบเขต", "สถานะ", ""].map((h) => el("th", { text: h })))),
+          el("tbody", null, ...c.discounts.map((d) => el("tr", null, el("td", { text: d.name }),
+            el("td", { text: d.type === "percent" ? "%" : "บาท" }), el("td", { text: String(d.value) }),
+            el("td", { text: d.scope === "all" ? "ทุกหมวด" : d.category }), el("td", { text: d.active ? "ใช้งาน" : "ปิด" }),
+            el("td", null, el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "discount", reason: "เปลี่ยนสถานะส่วนลด",
+              payload: { id: d.id, name: d.name, type: d.type, value: d.value, scope: d.scope, category: d.category || "", active: !d.active } }, dmsg) }, d.active ? "ขอปิด" : "ขอเปิด")))))) : el("p", { class: "note", text: "ยังไม่มีส่วนลด" }));
+    });
+    return wrap;
+  }
+
+  function panelRefDocs() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    loadCatalog().then((c) => {
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const name = el("input", { type: "text", placeholder: "เช่น ระเบียบการจอง, แบบฟอร์ม, ตัวอย่างสัญญา" });
+      const file = el("input", { type: "file", accept: ".pdf,.doc,.docx,.xls,.xlsx,image/jpeg,image/png" });
+      const reason = reasonBox();
+      wrap.replaceChildren(
+        el("p", { class: "note", text: "รองรับ PDF, Word, Excel และรูปภาพ (JPG, PNG) ไม่เกิน 20 MB" }),
+        el("label", { text: "ชื่อเอกสาร" }), name,
+        el("label", { text: "ไฟล์" }), file,
+        el("label", { text: "เหตุผล" }), reason,
+        el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
+          const f = file.files[0];
+          if (!f || !name.value.trim()) return say(msg, false, "กรุณากรอกชื่อและเลือกไฟล์");
+          const up = await uploadFile("reference", f, msg);
+          if (!up) return;
+          await submitChange({ kind: "reference_doc", reason: reason.value, payload: { name: name.value, path: up.path, filename: up.filename, mime: up.mime, active: true } }, msg);
+        } }, "ส่งคำขอเพิ่มเอกสาร")), msg,
+        el("h3", { text: "เอกสารที่มีอยู่", style: "margin-top:20px" }),
+        c.referenceDocs.length ? el("table", null,
+          el("thead", null, el("tr", null, ...["ชื่อ", "ไฟล์", "สถานะ", ""].map((h) => el("th", { text: h })))),
+          el("tbody", null, ...c.referenceDocs.map((d) => el("tr", null, el("td", { text: d.name }), el("td", { text: d.filename }),
+            el("td", { text: d.active ? "ใช้งาน" : "ปิด" }),
+            el("td", null, el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "reference_doc", reason: "เปลี่ยนสถานะเอกสาร",
+              payload: { id: d.id, name: d.name, active: !d.active } }, msg) }, d.active ? "ขอปิด" : "ขอเปิด")))))) : el("p", { class: "note", text: "ยังไม่มีเอกสาร" }));
+    });
+    return wrap;
+  }
+
+  function panelStaffAndMembers() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    loadCatalog().then((c) => {
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      const staffRows = c.staff.map((s) => {
+        const role = el("select", null, ...["marketing", "reviewer", "executive", "admin"].map((v) => el("option", { value: v, text: v, selected: s.role === v ? "selected" : null })));
+        const dn = el("input", { type: "text", value: s.display_name || "", style: "width:140px" });
+        const reason = el("input", { type: "text", placeholder: "เหตุผล", style: "width:140px" });
+        const isMgr = s.role === "manager_admin";
+        return el("tr", null, el("td", { text: s.email }), el("td", null, isMgr ? "manager_admin" : role), el("td", null, dn),
+          el("td", { text: s.active ? "ใช้งาน" : "ระงับ" }), el("td", null, reason),
+          el("td", null, isMgr ? "" : el("div", { class: "row", style: "margin:0" },
+            el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "staff_update", reason: reason.value, payload: { email: s.email, role: role.value, display_name: dn.value } }, msg) }, "ขอแก้ไข"),
+            s.active
+              ? el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "user_suspend", reason: reason.value, payload: { target: "staff", email: s.email } }, msg) }, "ขอระงับ")
+              : el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "user_restore", reason: reason.value, payload: { target: "staff", email: s.email } }, msg) }, "ขอเปิดใช้งาน"))));
+      });
+      const memberRows = c.members.map((m) => {
+        const reason = el("input", { type: "text", placeholder: "เหตุผล", style: "width:140px" });
+        const suspended = m.status === "suspended";
+        return el("tr", null, el("td", { text: m.company_name }), el("td", { text: m.email }), el("td", { text: m.status }),
+          el("td", null, reason), el("td", null, el("div", { class: "row", style: "margin:0" },
+            suspended
+              ? el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "user_restore", reason: reason.value, payload: { target: "member", email: m.email } }, msg) }, "ขอเปิดใช้งาน")
+              : el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "user_suspend", reason: reason.value, payload: { target: "member", email: m.email } }, msg) }, "ขอระงับ"))));
+      });
+      wrap.replaceChildren(
+        el("h3", { text: "เจ้าหน้าที่" }),
+        el("p", { class: "note", text: "การระงับคือการปิดสิทธิ์ ไม่ลบข้อมูล ประวัติการจองยังอยู่" }),
+        el("div", { style: "overflow-x:auto" }, el("table", null,
+          el("thead", null, el("tr", null, ...["อีเมล", "บทบาท", "ชื่อที่แสดง", "สถานะ", "เหตุผล", ""].map((h) => el("th", { text: h })))),
+          el("tbody", null, ...staffRows))),
+        el("h3", { text: "สมาชิก", style: "margin-top:24px" }),
+        el("div", { style: "overflow-x:auto" }, el("table", null,
+          el("thead", null, el("tr", null, ...["บริษัท", "อีเมล", "สถานะ", "เหตุผล", ""].map((h) => el("th", { text: h })))),
+          el("tbody", null, ...memberRows))),
+        msg);
+    });
+    return wrap;
+  }
+
   const PANELS = {
     "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
     "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
+    "prices": () => ["Price List", "กำหนดราคาและเงินประกันรายปี", panelPrices()],
+    "layouts": () => ["ผังพื้นที่", "อัปโหลดผังของแต่ละพื้นที่", panelLayouts()],
+    "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
+    "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
-    "users": () => ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี ต้องได้รับอนุมัติจาก Manager Admin", panelUsers()],
+    "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", el("div", null, panelStaffAndMembers(), el("h3", { text: "เพิ่มเจ้าหน้าที่ใหม่", style: "margin-top:24px" }), panelUsers())],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
     "my-requests": () => ["คำขอของฉัน", "ติดตามสถานะคำขอทั้งหมดที่คุณส่ง", panelMyRequests()],
     "pending": () => ["คำขอจากแอดมิน", "ตรวจข้อมูลเดิมและข้อมูลใหม่ก่อนตัดสินใจ", panelPending(false)],

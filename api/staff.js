@@ -9,6 +9,8 @@ import marketingReview from "../lib/handlers/marketing-review.js";
 import marketingBookings from "../lib/handlers/marketing-bookings.js";
 import marketingBookingDecide from "../lib/handlers/marketing-booking-decide.js";
 import marketingDashboard from "../lib/handlers/marketing-dashboard.js";
+import adminFiles from "../lib/handlers/admin-files.js";
+import adminCatalog from "../lib/handlers/admin-catalog.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -22,6 +24,8 @@ const ROUTES = {
   "marketing-bookings": marketingBookings,
   "marketing-booking-decide": marketingBookingDecide,
   "marketing-dashboard": marketingDashboard,
+  "admin-files": adminFiles,
+  "admin-catalog": adminCatalog,
 };
 
 export default function handler(req, res) {

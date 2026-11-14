@@ -120,6 +120,14 @@
     {
       "source": "/api/marketing/dashboard",
       "destination": "/api/staff?action=marketing-dashboard"
+    },
+    {
+      "source": "/api/admin/files",
+      "destination": "/api/staff?action=admin-files"
+    },
+    {
+      "source": "/api/admin/catalog",
+      "destination": "/api/staff?action=admin-catalog"
     }
   ]
 }
