@@ -161,6 +161,12 @@
   button.kpi:focus-visible{outline:2px solid #C5A153;outline-offset:2px}
   button.kpi .n{font-family:"Noto Serif Thai",Georgia,serif;font-size:30px;font-weight:600;line-height:1.1;color:var(--ink)}
   button.kpi .l{font-size:13px;color:var(--muted);margin-top:6px}
+
+  .subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .subtab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);font:inherit;cursor:pointer;transition:background .15s ease}
+  .subtab:hover{background:#F6EFDD}
+  .subtab[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:#C5A153}
+  .subtab:focus-visible{outline:2px solid #C5A153;outline-offset:2px}
   @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
 </style>
 </head>
@@ -215,7 +221,6 @@
     marketing: { th: "การตลาด", items: [
       ["Dashboard", "ภาพรวมงานการตลาด", "dashboard"],
       ["ตรวจสมาชิก", "อนุมัติหรือส่งกลับให้แก้ไข", "members"],
-      ["ประวัติสมาชิก", "สถานะและการเปลี่ยนแปลงของสมาชิก", "member-history"],
       ["คำขอจองพื้นที่", "ตรวจ ปรับ และส่งต่อคำขอ", "bookings"],
       ["ใบเสนอราคาและใบแจ้งหนี้", "", null],
       ["การชำระเงิน", "", null],
@@ -454,7 +459,7 @@
     return wrap;
   }
 
-  function panelMembers() {
+  function panelMembersReview() {
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
     async function load() {
@@ -969,6 +974,19 @@
     return wrap;
   }
 
+  function panelMembers() {
+    const body = el("div", null);
+    const bReview = el("button", { type: "button", class: "subtab", "aria-pressed": "false", onclick: () => show("review") }, "รอตรวจ");
+    const bHist = el("button", { type: "button", class: "subtab", "aria-pressed": "false", onclick: () => show("history") }, "ประวัติสมาชิก");
+    function show(key) {
+      bReview.setAttribute("aria-pressed", String(key === "review"));
+      bHist.setAttribute("aria-pressed", String(key === "history"));
+      body.replaceChildren(key === "review" ? panelMembersReview() : panelMemberHistory());
+    }
+    show("review");
+    return el("div", null, el("div", { class: "subtabs" }, bReview, bHist), body);
+  }
+
   function panelMemberHistory() {
     const wrap = el("div", { class: "block" }, loading());
     const ACTION = { submit: "ส่งใบสมัคร", approve: "อนุมัติ", return: "ส่งกลับให้แก้ไข", reject: "ไม่อนุมัติ", resubmit: "ส่งกลับมาตรวจใหม่", suspend: "ระงับ", restore: "เปิดใช้งาน" };
@@ -1007,7 +1025,6 @@
     "layouts": () => ["ผังพื้นที่", "อัปโหลดผังของแต่ละพื้นที่", panelLayouts()],
     "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
     "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
-    "member-history": () => ["ประวัติสมาชิก", "สถานะและการเปลี่ยนแปลงของสมาชิกทั้งหมด", panelMemberHistory()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
     "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่แยกตามบทบาท และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", panelUsersNew()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
