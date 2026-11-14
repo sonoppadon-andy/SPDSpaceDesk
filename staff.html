@@ -520,7 +520,7 @@
   }
 
   function panelDashboard() {
-    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลด" }));
+    const wrap = el("div", { class: "block" }, loading());
     const thMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
     api("/api/marketing/dashboard").then((r) => {
       if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
