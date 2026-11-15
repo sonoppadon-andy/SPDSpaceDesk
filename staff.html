@@ -430,9 +430,18 @@
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
     async function load() {
-      const r = await api(history ? "/api/manager/changes?status=approved" : "/api/manager/changes?status=pending");
-      if (!r.ok) return say(msg, false, errText(r));
-      const items = r.data.requests.map((q) => {
+      let list = [];
+      if (history) {
+        // decided requests: approved and rejected, newest decision first
+        const [a, b] = await Promise.all([api("/api/manager/changes?status=approved"), api("/api/manager/changes?status=rejected")]);
+        if (!a.ok || !b.ok) return say(msg, false, errText(a.ok ? b : a));
+        list = [...a.data.requests, ...b.data.requests].sort((x, y) => String(y.decided_at || "").localeCompare(String(x.decided_at || "")));
+      } else {
+        const r = await api("/api/manager/changes?status=pending");
+        if (!r.ok) return say(msg, false, errText(r));
+        list = r.data.requests;
+      }
+      const items = list.map((q) => {
         const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อไม่อนุมัติ)" });
         const [st, cls] = STATUS[q.status] || [q.status, ""];
         const actions = history ? "" : el("div", { class: "row" },
@@ -448,7 +457,7 @@
           q.decided_note ? el("p", { text: "หมายเหตุ: " + q.decided_note }) : "",
           actions);
       });
-      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: history ? "ยังไม่มีรายการที่อนุมัติ" : "ไม่มีคำขอรอดำเนินการ" })]));
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: history ? "ยังไม่มีรายการที่ตัดสินแล้ว" : "ไม่มีคำขอรอดำเนินการ" })]));
     }
     async function decide(id, decision, note) {
       const r = await api("/api/manager/changes/decide", { method: "POST", body: { id, decision, note } });
@@ -1157,7 +1166,7 @@
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],
     "my-requests": () => ["คำขอของฉัน", "ติดตามสถานะคำขอทั้งหมดที่คุณส่ง", panelMyRequests()],
     "pending": () => ["คำขอจากแอดมิน", "ตรวจข้อมูลเดิมและข้อมูลใหม่ก่อนตัดสินใจ", panelPending(false)],
-    "history": () => ["ประวัติการอนุมัติ", "รายการที่อนุมัติแล้ว", panelPending(true)],
+    "history": () => ["ประวัติการตัดสินใจ", "รายการที่อนุมัติและไม่อนุมัติแล้ว เรียงจากล่าสุด", panelPending(true)],
   };
 
   function openPanel(key, label, desc) {
