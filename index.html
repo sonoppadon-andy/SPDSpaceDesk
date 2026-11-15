@@ -287,7 +287,8 @@
   }); };
 
   $("staff").onclick = () => withButton($("staff"), "กำลังเชื่อมต่อ", async () => {
-    await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
+    const { error } = await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/" } });
+    if (error) { console.error("staff_sso_failed", error.message); say("เข้าสู่ระบบด้วย Microsoft ไม่สำเร็จ: " + error.message, "bad"); }
   });
 
   // Staff (Microsoft SSO) and members (e-mail OTP) are checked differently.
