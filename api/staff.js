@@ -11,6 +11,14 @@ import marketingBookingDecide from "../lib/handlers/marketing-booking-decide.js"
 import marketingDashboard from "../lib/handlers/marketing-dashboard.js";
 import adminFiles from "../lib/handlers/admin-files.js";
 import adminCatalog from "../lib/handlers/admin-catalog.js";
+import marketingMemberHistory from "../lib/handlers/marketing-member-history.js";
+import reviewerBookings from "../lib/handlers/reviewer-bookings.js";
+import reviewerBookingDecide from "../lib/handlers/reviewer-booking-decide.js";
+import reviewerDashboard from "../lib/handlers/reviewer-dashboard.js";
+import executiveBookings from "../lib/handlers/executive-bookings.js";
+import executiveBookingDecide from "../lib/handlers/executive-booking-decide.js";
+import executiveReport from "../lib/handlers/executive-report.js";
+import executiveDashboard from "../lib/handlers/executive-dashboard.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -26,6 +34,14 @@ const ROUTES = {
   "marketing-dashboard": marketingDashboard,
   "admin-files": adminFiles,
   "admin-catalog": adminCatalog,
+  "marketing-member-history": marketingMemberHistory,
+  "reviewer-bookings": reviewerBookings,
+  "reviewer-booking-decide": reviewerBookingDecide,
+  "reviewer-dashboard": reviewerDashboard,
+  "executive-bookings": executiveBookings,
+  "executive-booking-decide": executiveBookingDecide,
+  "executive-report": executiveReport,
+  "executive-dashboard": executiveDashboard,
 };
 
 export default function handler(req, res) {

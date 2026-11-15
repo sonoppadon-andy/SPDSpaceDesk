@@ -9,7 +9,8 @@
     "check": "find api lib -name '*.js' -print0 | xargs -0 -n1 node --check"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
+    "@supabase/supabase-js": "^2.45.0",
+    "xlsx": "^0.18.5"
   },
   "engines": {
     "node": "26.x"

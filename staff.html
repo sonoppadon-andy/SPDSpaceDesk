@@ -227,10 +227,10 @@
       ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน", null],
     ] },
     reviewer: { th: "ผู้ตรวจสอบ", items: [
-      ["คำขอรอตรวจ", "", null], ["Dashboard", "ภาพรวม", null]
+      ["คำขอรอตรวจ", "ตรวจราคา วัน และเอกสาร แล้วส่งต่อผู้บริหาร หรือส่งกลับการตลาด", "review"], ["Dashboard", "ภาพรวมงานตรวจ", "reviewer-dashboard"]
     ], note: "ความเห็นของผู้ตรวจสอบไม่แสดงให้สมาชิก" },
     executive: { th: "ผู้บริหารอาคาร", items: [
-      ["คำขอรออนุมัติ", "", null], ["ส่งออกรายงาน Excel", "", null], ["Dashboard", "ภาพรวม", null]
+      ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติคำขอที่ผู้ตรวจสอบส่งต่อ", "exec-queue"], ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่จัดงาน", "exec-report"], ["Dashboard", "ภาพรวมงานอนุมัติ", "exec-dashboard"]
     ] },
     manager_admin: { th: "Manager Admin", items: [
       ["คำขอจากแอดมิน", "อนุมัติหรือปฏิเสธ", "pending"],
@@ -1018,6 +1018,128 @@
     return wrap;
   }
 
+  function panelReview() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    async function load() {
+      const r = await api("/api/reviewer/bookings");
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }), msg);
+      const items = r.data.bookings.map((b) => {
+        const note = el("input", { type: "text", placeholder: "หมายเหตุภายใน (ส่งกลับการตลาดต้องระบุ สมาชิกไม่เห็น)" });
+        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
+        const mk = b.marketing;
+        return el("div", { class: "req" },
+          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รอผู้ตรวจสอบ" })),
+          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
+          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
+          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
+          mk ? el("p", { class: "note", text: "การตลาดส่งต่อโดย " + (mk.actor_name || "-") + " เมื่อ " + fmt(mk.decided_at) + (mk.comment ? " · หมายเหตุ: " + mk.comment : "") }) : "",
+          el("div", { class: "row" },
+            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "forward", note.value) }, "ส่งต่อผู้บริหาร"),
+            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "return", note.value) }, "ส่งกลับการตลาด"),
+            note));
+      });
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอรอการตรวจ" })]));
+    }
+    async function decide(id, action, note) {
+      const r = await api("/api/reviewer/bookings/decide", { method: "POST", body: { id, action, note } });
+      if (!r.ok) return say(msg, false, errText(r));
+      say(msg, true, action === "forward" ? "ส่งต่อผู้บริหารแล้ว" : "ส่งกลับการตลาดแล้ว");
+      load();
+    }
+    load();
+    return wrap;
+  }
+
+  function panelReviewerDashboard() {
+    const wrap = el("div", { class: "block" }, loading());
+    api("/api/reviewer/dashboard").then((r) => {
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      const d = r.data;
+      wrap.replaceChildren(
+        el("div", { class: "kpis" },
+          el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.waiting) }), el("div", { class: "l", text: "คำขอรอการตรวจ" })),
+          el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.forwardedToday) }), el("div", { class: "l", text: "ที่คุณส่งต่อใน 24 ชั่วโมง" }))));
+    });
+    return wrap;
+  }
+
+  function panelExecQueue() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    const DEC = { marketing: "การตลาด", reviewer: "ผู้ตรวจสอบ" };
+    async function load() {
+      const r = await api("/api/executive/bookings");
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }), msg);
+      const items = r.data.bookings.map((b) => {
+        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อไม่อนุมัติ)" });
+        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
+        const lines = ["marketing", "reviewer"].map((k) => {
+          const d = b.decisions[k];
+          return d ? DEC[k] + ": " + (d.actor_name || "-") + " · " + fmt(d.decided_at) + (d.comment ? " · " + d.comment : "") : null;
+        }).filter(Boolean);
+        return el("div", { class: "req" },
+          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รออนุมัติ" })),
+          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
+          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
+          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
+          ...lines.map((l) => el("p", { class: "note", text: l })),
+          el("div", { class: "row" },
+            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "approve", note.value) }, "อนุมัติ"),
+            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "reject", note.value) }, "ไม่อนุมัติ"),
+            note));
+      });
+      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอรออนุมัติ" })]));
+    }
+    async function decide(id, action, note) {
+      const r = await api("/api/executive/bookings/decide", { method: "POST", body: { id, action, note } });
+      if (!r.ok) return say(msg, false, errText(r));
+      say(msg, true, action === "approve" ? "อนุมัติแล้ว" : "บันทึกการไม่อนุมัติแล้ว");
+      load();
+    }
+    load();
+    return wrap;
+  }
+
+  function panelExecReport() {
+    const wrap = el("div", { class: "block" });
+    const msg = el("div", { class: "msg" });
+    const today = new Date().toISOString().slice(0, 10);
+    const from = el("input", { type: "date", value: today.slice(0, 8) + "01" });
+    const to = el("input", { type: "date", value: today });
+    wrap.append(
+      el("p", { class: "note", text: "ออกรายงานรายการที่อนุมัติแล้ว โดยนับตามวันที่จัดงาน" }),
+      el("div", { class: "row" }, el("label", { text: "จาก" }), from, el("label", { text: "ถึง" }), to),
+      el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
+        if (!from.value || !to.value || to.value < from.value) return say(msg, false, "ช่วงวันที่ไม่ถูกต้อง");
+        const { data: s } = await sb.auth.getSession();
+        const res = await fetch("/api/executive/report?from=" + from.value + "&to=" + to.value, {
+          headers: { Authorization: "Bearer " + (s.session?.access_token || "") } });
+        if (!res.ok) return say(msg, false, "ออกรายงานไม่สำเร็จ (" + res.status + ")");
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "approved-bookings_" + from.value + "_" + to.value + ".xlsx";
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        say(msg, true, "ดาวน์โหลดรายงานแล้ว");
+      } }, "ออกรายงาน Excel")), msg);
+    return wrap;
+  }
+
+  function panelExecDashboard() {
+    const wrap = el("div", { class: "block" }, loading());
+    api("/api/executive/dashboard").then((r) => {
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      const d = r.data;
+      wrap.replaceChildren(el("div", { class: "kpis" },
+        el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.waiting) }), el("div", { class: "l", text: "คำขอรออนุมัติ" })),
+        el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.approvedToday) }), el("div", { class: "l", text: "อนุมัติวันนี้" })),
+        el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.approvedThisMonth) }), el("div", { class: "l", text: "อนุมัติเดือนนี้" }))));
+    });
+    return wrap;
+  }
+
   const PANELS = {
     "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
     "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
@@ -1025,6 +1147,11 @@
     "layouts": () => ["ผังพื้นที่", "อัปโหลดผังของแต่ละพื้นที่", panelLayouts()],
     "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
     "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
+    "review": () => ["คำขอรอตรวจ", "ตรวจคำขอที่การตลาดส่งต่อมา", panelReview()],
+    "reviewer-dashboard": () => ["Dashboard", "ภาพรวมงานตรวจ", panelReviewerDashboard()],
+    "exec-queue": () => ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติคำขอที่ผู้ตรวจสอบส่งต่อ", panelExecQueue()],
+    "exec-report": () => ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่จัดงาน", panelExecReport()],
+    "exec-dashboard": () => ["Dashboard", "ภาพรวมงานอนุมัติ", panelExecDashboard()],
     "members": () => ["ตรวจสมาชิก", "ตรวจเอกสารใบสมัคร แล้วอนุมัติ ส่งกลับให้แก้ไข หรือไม่อนุมัติ", panelMembers()],
     "users": () => ["ผู้ใช้งาน", "จัดการเจ้าหน้าที่แยกตามบทบาท และสมาชิก การเปลี่ยนแปลงต้องได้รับอนุมัติจาก Manager Admin", panelUsersNew()],
     "maintenance": () => ["ปิดหรือเปิดระบบ", "ขอปิดระบบเพื่อปรับปรุง ผู้ใช้จะเข้าไม่ได้จนกว่าจะเปิดกลับ", panelMaintenance()],

@@ -156,6 +156,34 @@
     {
       "source": "/api/applicant/docs",
       "destination": "/api/member?action=docs"
+    },
+    {
+      "source": "/api/reviewer/bookings",
+      "destination": "/api/staff?action=reviewer-bookings"
+    },
+    {
+      "source": "/api/reviewer/bookings/decide",
+      "destination": "/api/staff?action=reviewer-booking-decide"
+    },
+    {
+      "source": "/api/reviewer/dashboard",
+      "destination": "/api/staff?action=reviewer-dashboard"
+    },
+    {
+      "source": "/api/executive/bookings",
+      "destination": "/api/staff?action=executive-bookings"
+    },
+    {
+      "source": "/api/executive/bookings/decide",
+      "destination": "/api/staff?action=executive-booking-decide"
+    },
+    {
+      "source": "/api/executive/report",
+      "destination": "/api/staff?action=executive-report"
+    },
+    {
+      "source": "/api/executive/dashboard",
+      "destination": "/api/staff?action=executive-dashboard"
     }
   ]
 }
