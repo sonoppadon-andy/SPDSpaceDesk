@@ -175,7 +175,10 @@
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header>
   <div class="brand">SPD Space Desk<small>เจ้าหน้าที่ · Singha Complex</small></div>
-  <button class="out" id="logout" type="button">ออกจากระบบ</button>
+  <div style="display:flex;gap:14px;align-items:center">
+    <div id="whoami" style="text-align:right;font-size:13px;color:rgba(255,255,255,.85);line-height:1.4"></div>
+    <button class="out" id="logout" type="button">ออกจากระบบ</button>
+  </div>
 </header>
 
 <div class="wrap">
@@ -271,6 +274,7 @@
   const $ = (id) => document.getElementById(id);
   let sb = null, me = null, current = null;
 
+  function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
   function el(tag, props, ...kids) {
     const n = document.createElement(tag);
     for (const k in (props || {})) {
@@ -1181,6 +1185,7 @@
     if (!role) { $("title").textContent = "ไม่พบเมนูสำหรับบทบาทนี้"; return; }
     $("roleLabel").textContent = role.th;
     $("sub").textContent = "บทบาท: " + role.th + " · " + me.email;
+    $("whoami").innerHTML = "<b style=\"font-weight:600;color:#FFFFFF\">" + esc(me.displayName || me.email) + "</b><br>" + esc(me.email) + " · Microsoft";
     $("note").textContent = role.note || "";
     renderMenu(role, null);
     const first = role.items.find((i) => i[2]);
