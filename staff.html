@@ -332,12 +332,13 @@
 
   // ----- Panels -----
   function panelMyRequests() {
-    const box = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
+    const box = el("div", { class: "block" }, loading());
     const table = el("table");
     const msg = el("div", { class: "msg" });
-    box.append(table, msg);
     async function load() {
       const r = await api("/api/admin/changes");
+      // the waiting dots go away as soon as the answer arrives
+      box.replaceChildren(table, msg);
       if (!r.ok) return say(msg, false, errText(r));
       const rows = r.data.requests.map((q) => {
         const [st, cls] = STATUS[q.status] || [q.status, ""];
