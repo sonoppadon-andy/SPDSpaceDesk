@@ -305,13 +305,18 @@
     if (error) { console.error("staff_sso_failed", error.message); say("เข้าสู่ระบบด้วย Microsoft ไม่สำเร็จ: " + error.message, "bad"); }
   });
 
+  // a Microsoft identity may be linked to a user created first by e-mail, so check every linked provider
+  function isAzureUser(u) {
+    return u?.app_metadata?.provider === "azure"
+      || (u?.app_metadata?.providers || []).includes("azure")
+      || (u?.identities || []).some((i) => i.provider === "azure");
+  }
   // Staff (Microsoft SSO) and members (e-mail OTP) are checked differently.
   async function checkSession() {
     const { data } = await sb.auth.getSession();
     const session = data.session;
     if (!session) return;
-    const provider = session.user?.app_metadata?.provider;
-    if (provider === "azure") {
+    if (isAzureUser(session.user)) {
       busy(1);
       try {
         const res = await fetch("/api/staff/me", { headers: { Authorization: "Bearer " + session.access_token } });
