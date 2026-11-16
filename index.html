@@ -79,6 +79,8 @@
   input:focus-visible{border-bottom:2px solid var(--ci-accent)}
   .check input{accent-color:var(--ci-accent)}
   .msg.ok{color:#202B49;font-weight:600}
+  input:disabled{opacity:.5;cursor:not-allowed}
+  .gate-hint{font-size:13px;color:var(--ci-muted);margin:8px 0 0}
   .progress{background:var(--ci-accent)}
   footer{background:#202B49;color:rgba(255,255,255,.75);border-top:0}
 </style>
@@ -111,6 +113,7 @@
     <div id="step-email">
       <label for="email">อีเมล</label>
       <input id="email" type="email" placeholder="name@company.co.th" autocomplete="email">
+      <p class="gate-hint" id="gate-hint">กรุณายืนยันความปลอดภัยด้านล่างก่อนกรอกอีเมล</p>
       <button id="send" class="btn" type="button">ส่งรหัส OTP</button>
     </div>
 
@@ -203,14 +206,24 @@
     }
     return tsLoading;
   }
+  // member sign-in and sign-up stay locked until the security check reports success
+  function setGate(open) {
+    ["email", "send", "submit-register", "staff"].forEach((id) => { const el = $(id); if (el) el.disabled = !open; });
+    const hint = $("gate-hint"); if (hint) hint.hidden = open;
+  }
   async function mountTurnstile(boxId, name) {
-    if (!cfg.turnstileSiteKey || widgets[name] !== undefined) return;
+    if (!cfg.turnstileSiteKey) return setGate(true);
+    if (widgets[name] !== undefined) return;
+    setGate(false);
     try { await loadTurnstile(); }
     catch (_) { return say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"); }
     if (widgets[name] !== undefined) return;
     widgets[name] = window.turnstile.render("#" + boxId, {
       sitekey: cfg.turnstileSiteKey,
-      "error-callback": () => say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"),
+      callback: () => setGate(true),
+      "expired-callback": () => setGate(false),
+      "timeout-callback": () => setGate(false),
+      "error-callback": () => { setGate(false); say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"); },
     });
   }
   function tokenFor(name) {
@@ -227,6 +240,7 @@
   }
   function resetTurnstile(name) {
     if (window.turnstile && widgets[name] !== undefined) window.turnstile.reset(widgets[name]);
+    setGate(false);
   }
 
   async function post(path, body) {
@@ -319,6 +333,7 @@
   $("signout").onclick = async () => { await sb.auth.signOut(); location.replace("/"); };
 
   async function boot() {
+    setGate(false);
     cfg = await (await fetch("/api/config")).json();
     sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true } });
     mountTurnstile("cf-login", "login");
