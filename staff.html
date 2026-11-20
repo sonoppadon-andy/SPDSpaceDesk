@@ -196,6 +196,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  import { startIdleExit } from "/idle-exit.js";
 
   const KIND_TH = { maintenance: "ปิดหรือเปิดระบบ", staff_create: "เพิ่มเจ้าหน้าที่", user_suspend: "ระงับบัญชี" };
   const STATUS = {
@@ -1206,6 +1207,7 @@
       return location.replace("/");
     }
     me = r.data;
+    startIdleExit(sb);
     render();
   }
 

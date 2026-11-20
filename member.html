@@ -163,6 +163,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  import { startIdleExit } from "/idle-exit.js";
 
   // ----- waiting feedback: every button shows "..." until the server answers -----
   let inflight = 0, releaseTimer = null;
@@ -430,6 +431,7 @@
     const linkedAzure = u?.app_metadata?.provider === "azure" || (u?.app_metadata?.providers || []).includes("azure") || (u?.identities || []).some((i) => i.provider === "azure");
     if (linkedAzure) return location.replace("/staff");
     token = data.session.access_token;
+    startIdleExit(sb);
     showView("booking");
     await refresh();
   }
