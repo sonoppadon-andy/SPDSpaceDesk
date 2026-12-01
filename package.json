@@ -6,7 +6,8 @@
   "description": "SPD Space Desk — Singha Complex promotional space rental system",
   "scripts": {
     "dev": "vercel dev",
-    "check": "find api lib -name '*.js' -print0 | xargs -0 -n1 node --check"
+    "check": "find api lib scripts -name '*.js' -o -name '*.mjs' | xargs -n1 node --check",
+    "import:layouts": "node scripts/import-layouts.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

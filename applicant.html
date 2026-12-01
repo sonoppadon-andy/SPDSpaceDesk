@@ -45,6 +45,9 @@
   @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
   @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
   [hidden]{display:none!important}
+  .tbl{overflow-x:auto}
+  td .cancel{background:none;border:1px solid var(--line);padding:2px 10px;font-size:13px;color:var(--bad);margin:0}
+  td .cancel:hover{border-color:var(--bad)}
   @media (max-width:640px){.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -93,18 +96,22 @@
       <label for="fAddress">ที่อยู่</label><input id="fAddress" type="text">
       <label for="fPhone">โทรศัพท์</label><input id="fPhone" type="tel" inputmode="tel">
       <label for="fTax">เลขผู้เสียภาษี 13 หลัก</label><input id="fTax" type="text" inputmode="numeric" maxlength="13">
-      <label><input type="checkbox" id="fDoc"> ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว</label>
+      <p style="margin:18px 0 0;font-size:14px;font-weight:600">เอกสารประกอบสัญญาที่จัดเตรียมได้</p>
+      <div id="fChecklist"></div>
       <div><button class="btn" id="resubmit" type="button">ส่งกลับเพื่อตรวจใหม่</button></div>
       <div class="msg" id="m3" role="status"></div>
     </div>
 
     <h2 style="font-size:18px;margin:24px 0 4px">เอกสารที่แนบ</h2>
-    <p class="muted">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB</p>
-    <table id="docTable" hidden><thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่</th><th></th></tr></thead><tbody id="docRows"></tbody></table>
+    <p class="muted" id="docHint">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB ต่อไฟล์ · แต่ละประเภทแนบได้หลายไฟล์ · ถ้าแนบผิด กด "ยกเลิก" ที่แถวของไฟล์นั้น</p>
+    <div class="tbl"><table id="docTable" hidden><thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่</th><th></th><th></th></tr></thead><tbody id="docRows"></tbody></table></div>
     <label for="docKind">ประเภทเอกสาร</label>
-    <select id="docKind" style="max-width:320px"><option value="bank_copy">สำเนาบัญชีธนาคาร</option><option value="contract_doc">เอกสารสัญญา</option></select>
-    <label for="docFile">เลือกไฟล์</label>
-    <input id="docFile" type="file" accept="application/pdf,image/jpeg,image/png">
+    <select id="docKind" style="max-width:320px"><option value="bank_copy">สำเนาบัญชีธนาคาร</option><option value="contract_doc">เอกสารประกอบสัญญา</option></select>
+    <div class="dl-drop" style="max-width:480px">
+      <label for="docFile" style="margin-top:0">เลือกไฟล์ (เลือกได้หลายไฟล์)</label>
+      <input id="docFile" type="file" multiple accept="application/pdf,image/jpeg,image/png">
+      <ul class="dl-picked" id="docPicked" aria-label="ไฟล์ที่เลือกไว้"></ul>
+    </div>
     <div><button class="btn" id="upload" type="button">อัปโหลด</button></div>
     <div class="msg" id="m4" role="status"></div>
 
@@ -114,13 +121,14 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  import { renderChecklist, readChecklist, filePicker, uploadAll, DOC_LABEL } from "/doc-upload.js";
 
   const $ = (id) => document.getElementById(id);
   const KEY = "spd-applicant";
   let cfg = null, sb = null, token = null, widget = null;
 
   const STATUS = { pending_marketing: ["รอฝ่ายการตลาดตรวจเอกสาร", ""], needs_fix: ["ต้องแก้ไขข้อมูล", "bad"] };
-  const DOC = { bank_copy: "สำเนาบัญชีธนาคาร", contract_doc: "เอกสารสัญญา" };
+  const DOC = DOC_LABEL;
   const ERR = {
     captcha_failed: "กรุณายืนยันความปลอดภัยก่อน", invalid_input: "กรุณากรอกรหัสอ้างอิงและอีเมลให้ครบ",
     otp_incorrect: "รหัส OTP ไม่ถูกต้อง", otp_expired: "รหัส OTP หมดอายุ กรุณาขอรหัสใหม่",
@@ -129,6 +137,9 @@
     wrong_status: "ไม่สามารถทำรายการนี้ได้ในสถานะปัจจุบัน", file_type_not_allowed: "อนุญาตเฉพาะ PDF, JPG หรือ PNG",
     file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB", tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง", company_name_required: "กรุณากรอกชื่อบริษัท", address_required: "กรุณากรอกที่อยู่",
+    last_bank_copy: "ต้องมีสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์ กรุณาอัปโหลดไฟล์ที่ถูกต้องก่อน แล้วจึงยกเลิกไฟล์เดิม",
+    docs_locked: "ใบสมัครอนุมัติแล้ว ไม่สามารถยกเลิกเอกสารได้", not_found: "ไม่พบไฟล์นี้ อาจถูกยกเลิกไปแล้ว",
+    upload_failed: "อัปโหลดไม่สำเร็จ",
     server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
   };
   const say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text; };
@@ -209,14 +220,15 @@
     $("noteBox").innerHTML = m.review_note ? '<div class="note"><b>หมายเหตุจากฝ่ายการตลาด:</b> ' + m.review_note.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])) + "</div>" : "";
     const fix = m.status === "needs_fix";
     $("fix").hidden = !fix;
-    if (fix) { $("fCompany").value = m.company_name || ""; $("fAddress").value = m.address || ""; $("fPhone").value = m.phone || ""; $("fTax").value = m.tax_id || ""; }
+    if (fix) { $("fCompany").value = m.company_name || ""; $("fAddress").value = m.address || ""; $("fPhone").value = m.phone || ""; $("fTax").value = m.tax_id || "";
+      renderChecklist($("fChecklist"), "f_ck_", m.doc_checklist); }
     show(3);
     loadDocs();
   }
 
   $("resubmit").onclick = async () => {
     const r = await api("/api/member/resubmit", { method: "POST", body: { companyName: $("fCompany").value, address: $("fAddress").value,
-      phone: $("fPhone").value, taxId: $("fTax").value, docChecklist: { contractDocsReady: $("fDoc").checked } } });
+      phone: $("fPhone").value, taxId: $("fTax").value, docChecklist: readChecklist($("fChecklist")) } });
     if (!r.ok) return say($("m3"), errOf(r), "bad");
     say($("m3"), "ส่งกลับเพื่อตรวจใหม่แล้ว", "ok");
     await loadStatus();
@@ -226,26 +238,51 @@
     const r = await api("/api/member/docs");
     if (!r.ok) return;
     const rows = r.data.documents || [];
+    const canDelete = r.data.canDelete === true;
+    const banks = rows.filter((d) => d.kind === "bank_copy").length;
     $("docTable").hidden = !rows.length;
+    // bank copies first, then contract documents, newest first within each kind
+    rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "bank_copy" ? -1 : 1));
     $("docRows").replaceChildren(...rows.map((d) => {
       const tr = document.createElement("tr");
-      tr.innerHTML = "<td>" + (DOC[d.kind] || d.kind) + "</td><td>" + d.filename.replace(/[&<>"]/g, "") + "</td><td>" + fmt(d.created_at) + "</td><td>" + (d.url ? '<a href="' + d.url + '" target="_blank" rel="noopener">เปิดไฟล์</a>' : "-") + "</td>";
+      const cells = [DOC[d.kind] || d.kind, d.filename, fmt(d.created_at)].map((t) => { const td = document.createElement("td"); td.textContent = t; return td; });
+      const open = document.createElement("td");
+      if (d.url) { const a = document.createElement("a"); a.href = d.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "เปิดไฟล์"; open.append(a); } else open.textContent = "-";
+      const act = document.createElement("td");
+      if (canDelete) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cancel"; b.textContent = "ยกเลิก";
+        b.setAttribute("aria-label", "ยกเลิกไฟล์ " + d.filename);
+        b.onclick = () => removeDoc(d, d.kind === "bank_copy" && banks <= 1);
+        act.append(b);
+      }
+      tr.append(...cells, open, act);
       return tr;
     }));
   }
 
+  async function removeDoc(d, lastBank) {
+    if (lastBank) return say($("m4"), ERR.last_bank_copy, "bad");
+    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?\nไฟล์จะถูกลบออกจากใบสมัคร")) return;
+    const r = await api("/api/member/docs", { method: "POST", body: { op: "delete", id: d.id } });
+    if (!r.ok) return say($("m4"), errOf(r), "bad");
+    say($("m4"), "ยกเลิกไฟล์ " + d.filename + " แล้ว", "ok");
+    loadDocs();
+  }
+
+  const picked = filePicker($("docFile"), $("docPicked"), (f, why) => say($("m4"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
+
   $("upload").onclick = async () => {
-    const f = $("docFile").files[0];
-    if (!f) return say($("m4"), "กรุณาเลือกไฟล์", "bad");
-    const meta = { kind: $("docKind").value, filename: f.name, mime: f.type, size: f.size };
-    const u = await api("/api/member/docs", { method: "POST", body: { op: "upload-url", ...meta } });
-    if (!u.ok) return say($("m4"), errOf(u), "bad");
-    const { error } = await sb.storage.from("member-docs").uploadToSignedUrl(u.data.path, u.data.token, f, { contentType: f.type });
-    if (error) return say($("m4"), "อัปโหลดไม่สำเร็จ กรุณาลองใหม่", "bad");
-    const c = await api("/api/member/docs", { method: "POST", body: { op: "confirm", path: u.data.path, ...meta } });
-    if (!c.ok) return say($("m4"), errOf(c), "bad");
-    $("docFile").value = "";
-    say($("m4"), "อัปโหลดแล้ว", "ok");
+    const files = picked.files();
+    if (!files.length) return say($("m4"), "กรุณาเลือกไฟล์", "bad");
+    const kind = $("docKind").value;
+    const res = await uploadAll({ sb, api, items: files.map((file) => ({ file, kind })),
+      onProgress: (i, n) => say($("m4"), "กำลังอัปโหลดไฟล์ " + i + "/" + n) });
+    picked.clear();
+    if (res.failed.length) {
+      say($("m4"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์ · ไม่สำเร็จ " + res.failed.length + " ไฟล์: " +
+        res.failed.map((f) => f.name + " (" + (ERR[f.reason] || f.reason) + ")").join(", "), "bad");
+    } else say($("m4"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์", "ok");
     loadDocs();
   };
 

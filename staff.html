@@ -196,6 +196,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  import { CHECKLIST, DOC_LABEL } from "/doc-upload.js";
   import { startIdleExit } from "/idle-exit.js";
 
   const KIND_TH = { maintenance: "ปิดหรือเปิดระบบ", staff_create: "เพิ่มเจ้าหน้าที่", user_suspend: "ระงับบัญชี" };
@@ -209,6 +210,7 @@
     display_name_required: "กรุณากรอกชื่อที่แสดง", email_invalid: "อีเมลไม่ถูกต้อง", target_invalid: "กรุณาเลือกประเภทบัญชี",
     not_found: "ไม่พบข้อมูลนี้ในระบบ", already_exists: "มีอีเมลนี้ในระบบแล้ว", note_required: "กรุณาระบุเหตุผลเมื่อไม่อนุมัติ",
     self_approval_forbidden: "ไม่สามารถอนุมัติคำขอที่ตนเองส่งได้", data_changed: "ข้อมูลเปลี่ยนไปหลังส่งคำขอ ต้องส่งคำขอใหม่",
+    bank_copy_missing: "ยังไม่มีสำเนาบัญชีธนาคาร อนุมัติไม่ได้ ให้ส่งกลับเพื่อให้ผู้สมัครแนบก่อน",
     not_pending: "คำขอนี้ดำเนินการไปแล้ว", not_cancellable: "ยกเลิกได้เฉพาะคำขอที่ยังรอดำเนินการ",
     maintenance: "ระบบปิดปรับปรุงอยู่ในขณะนี้", server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่"
   };
@@ -474,6 +476,23 @@
     return wrap;
   }
 
+  // checklist the applicant ticked, and every attached file grouped by kind
+  function memberDocsBlock(m) {
+    const ticked = (m.doc_checklist && m.doc_checklist.items) || {};
+    const names = CHECKLIST.flatMap((g) => g.items.filter(([k]) => ticked[k]).map(([, label]) => label));
+    const legacy = m.doc_checklist && m.doc_checklist.contractDocsReady === true;
+    const docs = m.documents || [];
+    const group = (kind) => {
+      const list = docs.filter((d) => d.kind === kind);
+      return el("p", null, el("span", { text: DOC_LABEL[kind] + " (" + list.length + " ไฟล์): " }),
+        ...(list.length ? list.flatMap((d, i) => [i ? " · " : "", d.url ? el("a", { href: d.url, target: "_blank", rel: "noopener", text: d.filename }) : d.filename])
+          : [el("span", { text: kind === "bank_copy" ? "ยังไม่ได้แนบ (ต้องมีก่อนอนุมัติ)" : "ยังไม่ได้แนบ", style: kind === "bank_copy" ? "color:var(--bad,#8C2F2F)" : "" })]));
+    };
+    return el("div", null,
+      el("p", { text: "เอกสารที่ติ๊กว่าจัดเตรียมได้: " + (names.length ? names.join(", ") : legacy ? "ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว (แบบเดิม)" : "ไม่ได้ติ๊ก") }),
+      group("bank_copy"), group("contract_doc"));
+  }
+
   function panelMembersReview() {
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
@@ -488,6 +507,7 @@
           el("p", { text: "อีเมล " + m.email + " · โทร " + m.phone }),
           el("p", { text: "ที่อยู่ " + m.address }),
           el("p", { text: "เลขผู้เสียภาษี " + m.tax_id }),
+          memberDocsBlock(m),
           m.review_note ? el("p", { text: "หมายเหตุครั้งก่อน: " + m.review_note }) : "",
           el("div", { class: "row" },
             el("button", { class: "primary", type: "button", onclick: () => review(m.id, "approve", note.value) }, "อนุมัติ"),

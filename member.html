@@ -54,6 +54,11 @@
   th{color:var(--muted);font-weight:400}
   a{color:var(--ink)}
   .muted{color:var(--muted);font-size:14px}
+  .layout-box{margin-top:8px;max-width:520px}
+  .layout-box .btn{margin-top:0}
+  .layout-box img{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  td .cancel{background:none;border:1px solid var(--line);padding:2px 10px;font-size:13px;color:var(--bad);margin:0;border-radius:6px;cursor:pointer}
+  td .cancel:hover{border-color:var(--bad)}
   .preview{margin-top:12px;border:1px solid var(--line);padding:12px 14px;font-size:14px;max-width:520px}
   .preview b{font-weight:600}
   .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
@@ -102,7 +107,8 @@
       <label for="rAddress">ที่อยู่</label><input id="rAddress" type="text">
       <label for="rPhone">โทรศัพท์</label><input id="rPhone" type="tel" inputmode="tel">
       <label for="rTaxId">เลขผู้เสียภาษี 13 หลัก</label><input id="rTaxId" type="text" inputmode="numeric" maxlength="13">
-      <label><input type="checkbox" id="rDoc"> ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว</label>
+      <p style="margin:18px 0 0;font-size:14px;font-weight:600">เอกสารประกอบสัญญาที่จัดเตรียมได้</p>
+      <div id="rChecklist"></div>
       <div><button class="btn" id="resubmitBtn" type="button">ส่งกลับเพื่อตรวจใหม่</button></div>
     </div>
   </section>
@@ -110,9 +116,9 @@
   <!-- DOCUMENTS -->
   <section class="card" id="tab-docs">
     <h2 style="font-size:18px;margin:0 0 6px">เอกสารของคุณ</h2>
-    <p class="muted">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB</p>
+    <p class="muted">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB ต่อไฟล์ · แต่ละประเภทแนบได้หลายไฟล์</p>
     <table id="docTable" hidden>
-      <thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่อัปโหลด</th><th></th></tr></thead>
+      <thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่อัปโหลด</th><th></th><th></th></tr></thead>
       <tbody id="docRows"></tbody>
     </table>
     <p class="muted" id="docEmpty"></p>
@@ -121,10 +127,13 @@
     <label for="docKind">ประเภทเอกสาร</label>
     <select id="docKind" style="max-width:320px">
       <option value="bank_copy">สำเนาบัญชีธนาคาร</option>
-      <option value="contract_doc">เอกสารสัญญา</option>
+      <option value="contract_doc">เอกสารประกอบสัญญา</option>
     </select>
-    <label for="docFile">เลือกไฟล์</label>
-    <input id="docFile" type="file" accept="application/pdf,image/jpeg,image/png">
+    <div class="dl-drop" style="max-width:480px">
+      <label for="docFile" style="margin-top:0">เลือกไฟล์ (เลือกได้หลายไฟล์)</label>
+      <input id="docFile" type="file" multiple accept="application/pdf,image/jpeg,image/png">
+      <ul class="dl-picked" id="docPicked" aria-label="ไฟล์ที่เลือกไว้"></ul>
+    </div>
     <div><button class="btn" id="uploadBtn" type="button">อัปโหลด</button></div>
     <div class="msg" id="docMsg"></div>
   </section>
@@ -141,6 +150,10 @@
       <input id="bEvent" type="text" maxlength="200">
       <label for="bArea">พื้นที่</label>
       <select id="bArea" style="max-width:420px"></select>
+      <div id="layoutBox" class="layout-box" hidden>
+        <button class="btn line" id="layoutBtn" type="button">ดูผังพื้นที่ · View layout</button>
+        <div id="layoutView"></div>
+      </div>
       <label for="bStart">วันเริ่ม</label>
       <input id="bStart" type="date">
       <label for="bEnd">วันสิ้นสุด</label>
@@ -163,6 +176,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+  import { renderChecklist, readChecklist, filePicker, uploadAll, DOC_LABEL } from "/doc-upload.js";
   import { startIdleExit } from "/idle-exit.js";
 
   // ----- waiting feedback: every button shows "..." until the server answers -----
@@ -209,7 +223,7 @@
     pending_marketing: "รอการตลาดตรวจ", pending_reviewer: "รอผู้ตรวจสอบ", pending_executive: "รอผู้บริหาร",
     approved: "อนุมัติแล้ว", rejected: "ไม่อนุมัติ", returned: "ส่งกลับให้แก้ไข",
   };
-  const DOC = { bank_copy: "สำเนาบัญชีธนาคาร", contract_doc: "เอกสารสัญญา" };
+  const DOC = DOC_LABEL;
   const ERR = {
     company_name_required: "กรุณากรอกชื่อบริษัท", address_required: "กรุณากรอกที่อยู่",
     phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง", tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
@@ -219,6 +233,8 @@
     area_price_not_set: "พื้นที่นี้ยังไม่มีราคา", not_editable: "คำขอนี้ไม่สามารถแก้ไขได้แล้ว",
     file_type_not_allowed: "อนุญาตเฉพาะ PDF, JPG หรือ PNG", file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB",
     wrong_status: "สถานะปัจจุบันไม่สามารถทำรายการนี้ได้", server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
+    last_bank_copy: "ต้องมีสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์ กรุณาอัปโหลดไฟล์ที่ถูกต้องก่อน แล้วจึงยกเลิกไฟล์เดิม",
+    docs_locked: "ใบสมัครอนุมัติแล้ว ไม่สามารถยกเลิกเอกสารได้", not_found: "ไม่พบไฟล์นี้ อาจถูกยกเลิกไปแล้ว", upload_failed: "อัปโหลดไม่สำเร็จ",
   };
 
   function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -266,6 +282,7 @@
     if (needsFix) {
       $("rCompany").value = m.company_name || ""; $("rAddress").value = m.address || "";
       $("rPhone").value = m.phone || ""; $("rTaxId").value = m.tax_id || "";
+      renderChecklist($("rChecklist"), "r_ck_", m.doc_checklist);
     }
     // booking tab depends on approval
     const approved = m.status === "approved";
@@ -277,7 +294,7 @@
   $("resubmitBtn").onclick = async () => {
     const r = await api("/api/member/resubmit", { method: "POST", body: {
       companyName: $("rCompany").value, address: $("rAddress").value, phone: $("rPhone").value,
-      taxId: $("rTaxId").value, docChecklist: { contractDocsReady: $("rDoc").checked } } });
+      taxId: $("rTaxId").value, docChecklist: readChecklist($("rChecklist")) } });
     if (!r.ok) return say($("msg"), errText(r), "bad");
     say($("msg"), "ส่งกลับเพื่อตรวจใหม่แล้ว", "ok");
     await refresh();
@@ -288,32 +305,50 @@
     const r = await api("/api/member/docs");
     if (!r.ok) return say($("docMsg"), errText(r), "bad");
     const rows = r.data.documents || [];
+    const canDelete = r.data.canDelete === true;
+    const banks = rows.filter((d) => d.kind === "bank_copy").length;
+    rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "bank_copy" ? -1 : 1));
     $("docTable").hidden = !rows.length;
     $("docEmpty").textContent = rows.length ? "" : "ยังไม่มีเอกสารที่อัปโหลด";
     $("docRows").replaceChildren(...rows.map((d) => {
       const tr = document.createElement("tr");
       const a = d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">เปิดไฟล์</a>' : "-";
-      tr.innerHTML = "<td>" + esc(DOC[d.kind] || d.kind) + "</td><td>" + esc(d.filename) + "</td><td>" + esc(fmtDate(d.created_at)) + "</td><td>" + a + "</td>";
+      tr.innerHTML = "<td>" + esc(DOC[d.kind] || d.kind) + "</td><td>" + esc(d.filename) + "</td><td>" + esc(fmtDate(d.created_at)) + "</td><td>" + a + "</td><td></td>";
+      if (canDelete) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cancel"; b.textContent = "ยกเลิก";
+        b.setAttribute("aria-label", "ยกเลิกไฟล์ " + d.filename);
+        b.onclick = () => removeDoc(d, d.kind === "bank_copy" && banks <= 1);
+        tr.lastChild.append(b);
+      }
       return tr;
     }));
   }
 
+  async function removeDoc(d, lastBank) {
+    if (lastBank) return say($("docMsg"), ERR.last_bank_copy, "bad");
+    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?\nไฟล์จะถูกลบออกจากใบสมัคร")) return;
+    const r = await api("/api/member/docs", { method: "POST", body: { op: "delete", id: d.id } });
+    if (!r.ok) return say($("docMsg"), errText(r), "bad");
+    say($("docMsg"), "ยกเลิกไฟล์ " + d.filename + " แล้ว", "ok");
+    loadDocs();
+  }
+
+  const picked = filePicker($("docFile"), $("docPicked"), (f, why) => say($("docMsg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
+
   $("uploadBtn").onclick = async () => {
-    const file = $("docFile").files[0];
+    const files = picked.files();
+    if (!files.length) return say($("docMsg"), "กรุณาเลือกไฟล์", "bad");
     const kind = $("docKind").value;
-    if (!file) return say($("docMsg"), "กรุณาเลือกไฟล์", "bad");
-    const mime = file.type;
-    const meta = { kind, filename: file.name, mime, size: file.size };
     $("uploadBtn").disabled = true;
     try {
-      const u = await api("/api/member/docs", { method: "POST", body: { op: "upload-url", ...meta } });
-      if (!u.ok) return say($("docMsg"), errText(u), "bad");
-      const { error } = await sb.storage.from("member-docs").uploadToSignedUrl(u.data.path, u.data.token, file, { contentType: mime });
-      if (error) return say($("docMsg"), "อัปโหลดไม่สำเร็จ กรุณาลองใหม่", "bad");
-      const c = await api("/api/member/docs", { method: "POST", body: { op: "confirm", path: u.data.path, ...meta } });
-      if (!c.ok) return say($("docMsg"), errText(c), "bad");
-      say($("docMsg"), "อัปโหลดแล้ว", "ok");
-      $("docFile").value = "";
+      const res = await uploadAll({ sb, api, items: files.map((file) => ({ file, kind })),
+        onProgress: (i, n) => say($("docMsg"), "กำลังอัปโหลดไฟล์ " + i + "/" + n) });
+      picked.clear();
+      if (res.failed.length) {
+        say($("docMsg"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์ · ไม่สำเร็จ " + res.failed.length + " ไฟล์: " +
+          res.failed.map((f) => f.name + " (" + (ERR[f.reason] || f.reason) + ")").join(", "), "bad");
+      } else say($("docMsg"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์", "ok");
       loadDocs();
     } finally { $("uploadBtn").disabled = false; }
   };
@@ -328,7 +363,30 @@
       const o = document.createElement("option"); o.value = a.id;
       o.textContent = a.name + (a.floor ? " · ชั้น " + a.floor : ""); return o;
     }));
+    showLayoutButton();
   }
+
+  // ----- area layout (approved by Manager Admin, stored in the private "layouts" bucket) -----
+  function showLayoutButton() {
+    const a = areas.find((x) => x.id === $("bArea").value);
+    $("layoutBox").hidden = !(a && a.has_layout);
+    $("layoutView").replaceChildren();
+  }
+  $("bArea").addEventListener("change", showLayoutButton);
+  $("layoutBtn").onclick = async () => {
+    const areaId = $("bArea").value;
+    const r = await api("/api/member/availability?layout=" + encodeURIComponent(areaId));
+    const view = $("layoutView");
+    if (!r.ok || !r.data.layout) { view.textContent = "ยังไม่มีผังของพื้นที่นี้ · No layout yet"; return; }
+    const l = r.data.layout;
+    if (l.mime === "application/pdf") {
+      const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "เปิดไฟล์ผัง (PDF) · Open layout"; view.replaceChildren(a);
+    } else {
+      const img = document.createElement("img"); img.src = l.url; img.alt = "ผังพื้นที่ " + areaId; img.loading = "lazy";
+      view.replaceChildren(img);
+    }
+  };
 
   function bookingInput() {
     return { eventName: $("bEvent").value, areaId: $("bArea").value, startDate: $("bStart").value, endDate: $("bEnd").value };
@@ -404,7 +462,7 @@
   function startEdit(b) {
     editingId = b.id;
     $("formTitle").textContent = "แก้ไขคำขอ " + b.ref_code;
-    $("bEvent").value = b.event_name; $("bArea").value = b.area_id;
+    $("bEvent").value = b.event_name; $("bArea").value = b.area_id; showLayoutButton();
     $("bStart").value = b.start_date; $("bEnd").value = b.end_date;
     $("bookBtn").textContent = "บันทึกการแก้ไข";
     $("bookCancel").hidden = false;

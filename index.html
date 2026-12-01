@@ -81,6 +81,9 @@
   .msg.ok{color:#202B49;font-weight:600}
   input:disabled{opacity:.5;cursor:not-allowed}
   .gate-hint{font-size:13px;color:var(--ci-muted);margin:8px 0 0}
+  /* Thai has no spaces, so the heading breaks only between its two phrases on narrow screens */
+  h1 .nw{white-space:nowrap}
+  .r-sec{font-family:"Noto Serif Thai",Georgia,serif;font-size:15px;font-weight:600;margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--ci-accent)}
   .progress{background:var(--ci-accent)}
   footer{background:#202B49;color:rgba(255,255,255,.75);border-top:0}
 </style>
@@ -96,7 +99,7 @@
 
 <main class="wrap">
   <section>
-    <h1>พื้นที่โปรโมชั่นสำหรับจองออนไลน์</h1>
+    <h1><span class="nw">พื้นที่โปรโมชั่น</span><wbr><span class="nw">สำหรับจองออนไลน์</span></h1>
     <p class="lead">สมัครสมาชิกหนึ่งครั้ง จากนั้นเข้าด้วยอีเมลและรหัส OTP ทุกครั้ง</p>
     <ul class="facts">
       <li><b>วันทำการ</b><span>คิดเฉพาะจันทร์ถึงศุกร์ เสาร์และอาทิตย์ไม่คิดค่าบริการ</span></li>
@@ -140,7 +143,24 @@
       <input id="r_email" type="email">
       <label for="r_taxid">เลขผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
       <input id="r_taxid" type="text" inputmode="numeric" maxlength="13">
-      <label class="check"><input type="checkbox" id="r_doc"><span>ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว</span></label>
+
+      <h3 class="r-sec">เอกสารประกอบสัญญา</h3>
+      <p class="hint" style="margin:0">ติ๊กเอกสารที่ท่านสามารถจัดเตรียมได้เพื่อประกอบการทำสัญญาเช่าพื้นที่ (ไม่บังคับในขั้นตอนนี้)</p>
+      <div id="r_checklist"></div>
+      <div class="dl-drop">
+        <label for="r_contract_files" style="margin-top:0">แนบไฟล์เอกสารประกอบสัญญา (เลือกได้หลายไฟล์)</label>
+        <input id="r_contract_files" type="file" multiple accept="application/pdf,image/jpeg,image/png">
+        <ul class="dl-picked" id="r_contract_list" aria-label="ไฟล์เอกสารประกอบสัญญาที่เลือก"></ul>
+      </div>
+
+      <h3 class="r-sec">สำเนาบัญชีธนาคารสำหรับโอนคืนเงินประกัน <span class="req">*</span></h3>
+      <div class="dl-drop">
+        <label for="r_bank_files" style="margin-top:0">แนบไฟล์สำเนาบัญชีธนาคาร (อย่างน้อย 1 ไฟล์)</label>
+        <input id="r_bank_files" type="file" multiple accept="application/pdf,image/jpeg,image/png">
+        <ul class="dl-picked" id="r_bank_list" aria-label="ไฟล์สำเนาบัญชีธนาคารที่เลือก"></ul>
+      </div>
+      <p class="gate-hint">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB ต่อไฟล์ · เลือกผิดกด "ลบ" ท้ายชื่อไฟล์ได้ก่อนส่งใบสมัคร</p>
+
       <button id="submit-register" class="btn" type="button">ส่งใบสมัคร</button>
     </div>
 
@@ -169,6 +189,7 @@
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
   import { startIdleExit } from "/idle-exit.js";
+  import { renderChecklist, readChecklist, filePicker, uploadAll } from "/doc-upload.js";
 
   const $ = (id) => document.getElementById(id);
   let sb = null, cfg = null, email = "";
@@ -259,6 +280,9 @@
     tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     already_registered: "อีเมลนี้มีใบสมัครที่กำลังดำเนินการอยู่",
     maintenance: "ระบบปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง",
+    bank_copy_required: "กรุณาแนบสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์",
+    file_type_not_allowed: "อนุญาตเฉพาะไฟล์ PDF, JPG หรือ PNG",
+    file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB",
     mail_failed: "ระบบส่งรหัสไม่สำเร็จในขณะนี้ กรุณาติดต่อทีมงาน",
     server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
   };
@@ -285,21 +309,62 @@
   // the sign-up widget is rendered only when the form is opened (it is hidden until then)
   $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
 
-  $("submit-register").onclick = () => { if (needsCheck("login")) return; return withButton($("submit-register"), "กำลังส่งใบสมัคร", async () => {
-    const r = await post("/api/member/register", {
-      companyName: $("r_company").value,
-      address: $("r_address").value,
-      phone: $("r_phone").value,
-      email: $("r_email").value,
-      taxId: $("r_taxid").value,
-      docChecklist: { contractDocsReady: $("r_doc").checked },
-      turnstileToken: tokenFor("login"),
+  // ----- sign-up attachments: several files per kind, removable before sending -----
+  renderChecklist($("r_checklist"), "r_ck_", null);
+  const rejectFile = (f, why) => say(f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad");
+  const contractFiles = filePicker($("r_contract_files"), $("r_contract_list"), rejectFile);
+  const bankFiles = filePicker($("r_bank_files"), $("r_bank_list"), rejectFile);
+
+  // uploads go through the applicant endpoint with the token returned by /register
+  function applicantApi(token) {
+    return async (path, opts = {}) => {
+      const res = await fetch(path.replace("/api/member/", "/api/applicant/"), { method: opts.method || "GET",
+        headers: { "Content-Type": "application/json", Authorization: "Applicant " + token },
+        body: opts.body ? JSON.stringify(opts.body) : undefined });
+      let data = {}; try { data = await res.json(); } catch (_) {}
+      return { ok: res.ok, status: res.status, data };
+    };
+  }
+
+  $("submit-register").onclick = () => {
+    if (needsCheck("login")) return;
+    if (!bankFiles.files().length) { say(ERR.bank_copy_required, "bad"); $("r_bank_files").focus(); return; }
+    const btn = $("submit-register");
+    return withButton(btn, "กำลังส่งใบสมัคร", async () => {
+      const r = await post("/api/member/register", {
+        companyName: $("r_company").value,
+        address: $("r_address").value,
+        phone: $("r_phone").value,
+        email: $("r_email").value,
+        taxId: $("r_taxid").value,
+        docChecklist: readChecklist($("r_checklist")),
+        turnstileToken: tokenFor("login"),
+      });
+      if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
+      if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad"); }
+
+      const ref = r.data.refCode;
+      const items = [
+        ...bankFiles.files().map((file) => ({ file, kind: "bank_copy" })),
+        ...contractFiles.files().map((file) => ({ file, kind: "contract_doc" })),
+      ];
+      let result = { done: [], failed: items.map((i) => ({ name: i.file.name })) };
+      if (r.data.applicantToken) {
+        result = await uploadAll({ sb, api: applicantApi(r.data.applicantToken), items,
+          onProgress: (i, n) => { btn.firstChild.textContent = "กำลังอัปโหลดไฟล์ " + i + "/" + n; } });
+      }
+      resetTurnstile("login");
+      bankFiles.clear(); contractFiles.clear();
+      ["r_company", "r_address", "r_phone", "r_email", "r_taxid"].forEach((id) => { $(id).value = ""; });
+      renderChecklist($("r_checklist"), "r_ck_", null);
+
+      let text = "ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + ref + "\nแนบเอกสารแล้ว " + result.done.length + " ไฟล์\nฝ่ายการตลาดจะแจ้งผลทางอีเมล";
+      if (!result.failed.length) return say(text, "ok");
+      text += "\n\nอัปโหลดไม่สำเร็จ " + result.failed.length + " ไฟล์: " + result.failed.map((f) => f.name).join(", ") +
+        "\nกรุณาแนบใหม่ที่หน้า \"ตรวจสอบสถานะใบสมัคร\" ด้วยรหัสอ้างอิงข้างต้น";
+      say(text, "bad");
     });
-    if (r.ok) return say("ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + r.data.refCode + "\nฝ่ายการตลาดจะแจ้งผลทางอีเมล", "ok");
-    if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
-    resetTurnstile("login");
-    say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad");
-  }); };
+  };
 
   $("staff").onclick = () => withButton($("staff"), "กำลังเชื่อมต่อ", async () => {
     const { error } = await sb.auth.signInWithOAuth({ provider: "azure", options: { scopes: "openid email profile", redirectTo: location.origin + "/", queryParams: { prompt: "select_account" } } });
