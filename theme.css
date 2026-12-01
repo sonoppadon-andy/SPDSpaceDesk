@@ -1,0 +1,69 @@
+/* SPD Space Desk — premium theme (Cream · Beige · Coffee Bean · Espresso, with logo gold).
+   Loaded after each page's own styles, so it only re-colours; layout and behaviour stay in the pages. */
+:root{
+  --t-white:#FFFDF7;--t-cream:#F5E6CA;--t-beige:#DCC7AA;--t-coffee:#6F4E37;--t-espresso:#4B3832;
+  --t-ink:#3B2D28;--t-muted:rgba(75,56,50,.66);--t-gold:#B8924A;--t-gold-lt:#E8CF94;
+  --ci-ink:var(--t-ink);--ci-muted:var(--t-muted);--ci-page:var(--t-cream);--ci-sheet:var(--t-white);--ci-line:var(--t-beige);--ci-accent:var(--t-gold);--ci-bad:#A4442F;
+  --ink:var(--t-ink);--muted:var(--t-muted);--line:var(--t-beige);--gold:var(--t-gold);--accent:var(--t-gold);--page:transparent;--paper:var(--t-white);--bad:#A4442F;--ok:#2F7A4A;--warn:#8A6A2B;
+}
+html{background:#F5E6CA}
+body{background:radial-gradient(1100px 700px at 65% 20%,#FFFDF7 0%,rgba(255,253,247,0) 70%),linear-gradient(160deg,#F7EBD3,#F5E6CA 55%,#EFDDBC) fixed !important;color:var(--t-ink)}
+.awning{display:none !important}
+.progress{background:var(--t-gold) !important}
+
+/* header + logo */
+header{background:linear-gradient(180deg,#4B3832,#3F2F2A) !important;color:#F5E6CA !important;border-bottom:0 !important;position:relative;align-items:center !important}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#8A6A3E,#E8CF94 30%,#B8924A 60%,#8A6A3E)}
+header .brand{display:flex;align-items:center;gap:14px;color:#FFFDF7}
+header .brand img.brand-logo{height:58px;width:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 1px rgba(232,207,148,.45)}
+header .brand span,header .brand small{color:rgba(245,230,202,.78) !important;font-family:"Noto Sans Thai",system-ui,sans-serif;font-size:13px;margin-left:0}
+header > div:last-child{color:rgba(245,230,202,.85) !important}
+header button.out,header .out{background:none !important;color:#E8CF94 !important;border:1px solid rgba(232,207,148,.6) !important}
+footer{background:#3F2F2A !important;color:rgba(245,230,202,.8) !important;border-top:2px solid #B8924A !important}
+
+/* headings and text */
+h1,h2,h3{color:var(--t-espresso)}
+a{color:var(--t-coffee)}
+
+/* surfaces */
+.sheet,.card,section.sheet{background:var(--t-white) !important;border:1px solid rgba(184,146,74,.4) !important;border-radius:12px !important;box-shadow:0 10px 26px rgba(75,56,50,.10)}
+.note{background:rgba(220,199,170,.32) !important;border-left-color:var(--t-gold) !important}
+.tabs{background:rgba(255,253,247,.7) !important;border-bottom-color:var(--t-beige) !important}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--t-coffee) !important;color:var(--t-espresso) !important}
+
+/* buttons */
+.btn,.primary,.gold{background:linear-gradient(180deg,#7C5A42,#5E4231) !important;color:#FFF6DF !important;border:0 !important;box-shadow:0 5px 12px rgba(75,56,50,.22),inset 0 1px 0 rgba(232,207,148,.45),inset 0 0 0 1px rgba(201,164,92,.55) !important}
+.btn:hover,.primary:hover,.gold:hover{opacity:.93}
+.btn[disabled]{opacity:.55 !important}
+.btn.line,.ghost{background:var(--t-white) !important;color:var(--t-coffee) !important;box-shadow:inset 0 0 0 1px rgba(111,78,55,.6) !important;border:0 !important}
+.btn.line:hover,.ghost:hover{background:#F5E6CA !important}
+.cancel,.dl-remove{color:#A4442F !important}
+
+/* form fields */
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select,textarea{background:var(--t-white) !important;border:1px solid rgba(111,78,55,.3) !important;border-radius:8px !important;padding:9px 11px !important;color:var(--t-ink) !important}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none !important;border-color:var(--t-gold) !important;box-shadow:0 0 0 3px rgba(184,146,74,.22) !important}
+.check input,input[type=checkbox]{accent-color:var(--t-coffee)}
+.dl-drop{border-color:rgba(111,78,55,.4) !important;background:rgba(245,230,202,.4)}
+
+/* tables and tags */
+th{background:linear-gradient(180deg,#F1E2C6,#EADAB9) !important;color:var(--t-espresso) !important;font-weight:600 !important;border-bottom:1px solid rgba(184,146,74,.6) !important}
+td{border-bottom-color:rgba(111,78,55,.15) !important}
+.tag,.status{border-color:rgba(138,106,62,.55) !important;color:#8A6A3E !important;background:rgba(245,230,202,.6)}
+.ok-tag,.status.ok{background:#F5E6CA !important;border-color:var(--t-gold) !important;color:var(--t-espresso) !important}
+
+/* staff shell: espresso sidebar */
+.wrap > nav{background:linear-gradient(180deg,#5A4339,#4B3832 60%,#43322C) !important;color:#F5E6CA;border-right:0 !important;box-shadow:inset -1px 0 0 rgba(232,207,148,.35)}
+.wrap > nav h2{color:rgba(232,207,148,.9) !important}
+.wrap > nav li span{color:rgba(245,230,202,.6) !important}
+.wrap > nav li:hover{background:rgba(232,207,148,.12) !important;box-shadow:inset 3px 0 0 #E8CF94 !important}
+.wrap > nav li.on{background:linear-gradient(90deg,rgba(232,207,148,.24),rgba(232,207,148,.04)) !important;box-shadow:inset 3px 0 0 #E8CF94 !important;color:#FFF6DF}
+main{background:transparent !important}
+.kpi,button.kpi{background:var(--t-white) !important;border-color:rgba(111,78,55,.22) !important;border-top:2px solid var(--t-gold) !important}
+.kpi .n,button.kpi .n{color:var(--t-coffee) !important}
+.subtab[aria-pressed="true"]{border-bottom-color:var(--t-coffee) !important}
+.sec-mem{background:#4B3832 !important}
+
+/* landing hero: the symbol replaces the facts list */
+.hero-symbol{display:block;width:100%;max-width:470px;height:auto;margin-top:8px;filter:drop-shadow(0 16px 26px rgba(75,56,50,.22))}
+.hero-en{color:var(--t-muted);font-size:17px;letter-spacing:.04em;margin:2px 0 6px}
+@media (max-width:820px){.hero-symbol{max-width:300px;margin:4px auto 0}header > div:last-child{text-align:center !important}}
