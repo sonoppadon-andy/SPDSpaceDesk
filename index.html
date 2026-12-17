@@ -141,21 +141,9 @@
       <label for="r_taxid">เลขผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
       <input id="r_taxid" type="text" inputmode="numeric" maxlength="13">
 
-      <h3 class="r-sec">เอกสารประกอบสัญญา</h3>
-      <p class="hint" style="margin:0">ติ๊กเอกสารที่ท่านสามารถจัดเตรียมได้เพื่อประกอบการทำสัญญาเช่าพื้นที่ (ไม่บังคับในขั้นตอนนี้)</p>
+      <h3 class="r-sec">เอกสารประกอบสัญญา <span style="font-weight:400;font-size:13px">Supporting documents</span></h3>
+      <p class="hint" style="margin:0">ติ๊กเอกสารที่ท่านสามารถจัดเตรียมได้ แล้วแนบไฟล์ใต้รายการนั้น (ไม่บังคับในขั้นตอนนี้)</p>
       <div id="r_checklist"></div>
-      <div class="dl-drop">
-        <label for="r_contract_files" style="margin-top:0">แนบไฟล์เอกสารประกอบสัญญา (เลือกได้หลายไฟล์)</label>
-        <input id="r_contract_files" type="file" multiple accept="application/pdf,image/jpeg,image/png">
-        <ul class="dl-picked" id="r_contract_list" aria-label="ไฟล์เอกสารประกอบสัญญาที่เลือก"></ul>
-      </div>
-
-      <h3 class="r-sec">สำเนาบัญชีธนาคารสำหรับโอนคืนเงินประกัน <span class="req">*</span></h3>
-      <div class="dl-drop">
-        <label for="r_bank_files" style="margin-top:0">แนบไฟล์สำเนาบัญชีธนาคาร (อย่างน้อย 1 ไฟล์)</label>
-        <input id="r_bank_files" type="file" multiple accept="application/pdf,image/jpeg,image/png">
-        <ul class="dl-picked" id="r_bank_list" aria-label="ไฟล์สำเนาบัญชีธนาคารที่เลือก"></ul>
-      </div>
       <p class="gate-hint">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB ต่อไฟล์ · เลือกผิดกด "ลบ" ท้ายชื่อไฟล์ได้ก่อนส่งใบสมัคร</p>
 
       <button id="submit-register" class="btn" type="button">ส่งใบสมัคร</button>
@@ -181,12 +169,12 @@
   </section>
 </main>
 
-<footer>ระบบภายในสำหรับการเช่าพื้นที่โปรโมชั่น อาคารสิงห์คอมเพล็กซ์</footer>
+<footer>ระบบเช่าพื้นที่โปรโมชั่น · Promotional Space Rental</footer>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
   import { startIdleExit } from "/idle-exit.js";
-  import { renderChecklist, readChecklist, filePicker, uploadAll } from "/doc-upload.js";
+  import { checklistWithPickers, uploadAll } from "/doc-upload.js";
 
   const $ = (id) => document.getElementById(id);
   let sb = null, cfg = null, email = "";
@@ -307,10 +295,8 @@
   $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
 
   // ----- sign-up attachments: several files per kind, removable before sending -----
-  renderChecklist($("r_checklist"), "r_ck_", null);
   const rejectFile = (f, why) => say(f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad");
-  const contractFiles = filePicker($("r_contract_files"), $("r_contract_list"), rejectFile);
-  const bankFiles = filePicker($("r_bank_files"), $("r_bank_list"), rejectFile);
+  const docs = checklistWithPickers($("r_checklist"), "r_ck_", rejectFile);
 
   // uploads go through the applicant endpoint with the token returned by /register
   function applicantApi(token) {
@@ -325,7 +311,6 @@
 
   $("submit-register").onclick = () => {
     if (needsCheck("login")) return;
-    if (!bankFiles.files().length) { say(ERR.bank_copy_required, "bad"); $("r_bank_files").focus(); return; }
     const btn = $("submit-register");
     return withButton(btn, "กำลังส่งใบสมัคร", async () => {
       const r = await post("/api/member/register", {
@@ -334,26 +319,22 @@
         phone: $("r_phone").value,
         email: $("r_email").value,
         taxId: $("r_taxid").value,
-        docChecklist: readChecklist($("r_checklist")),
+        docChecklist: docs.checklist(),
         turnstileToken: tokenFor("login"),
       });
       if (r.status === 409) return say(ERR.already_registered + "\nรหัสอ้างอิง: " + (r.data.refCode || "-"), "bad");
       if (!r.ok) { resetTurnstile("login"); return say(ERR[r.data.error] || "ไม่สามารถส่งใบสมัครได้", "bad"); }
 
       const ref = r.data.refCode;
-      const items = [
-        ...bankFiles.files().map((file) => ({ file, kind: "bank_copy" })),
-        ...contractFiles.files().map((file) => ({ file, kind: "contract_doc" })),
-      ];
+      const items = docs.items();
       let result = { done: [], failed: items.map((i) => ({ name: i.file.name })) };
       if (r.data.applicantToken) {
         result = await uploadAll({ sb, api: applicantApi(r.data.applicantToken), items,
           onProgress: (i, n) => { btn.firstChild.textContent = "กำลังอัปโหลดไฟล์ " + i + "/" + n; } });
       }
       resetTurnstile("login");
-      bankFiles.clear(); contractFiles.clear();
       ["r_company", "r_address", "r_phone", "r_email", "r_taxid"].forEach((id) => { $(id).value = ""; });
-      renderChecklist($("r_checklist"), "r_ck_", null);
+      docs.reset();
 
       let text = "ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + ref + "\nแนบเอกสารแล้ว " + result.done.length + " ไฟล์\nฝ่ายการตลาดจะแจ้งผลทางอีเมล";
       if (!result.failed.length) return say(text, "ok");

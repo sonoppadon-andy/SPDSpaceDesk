@@ -104,16 +104,8 @@
     </div>
 
     <h2 style="font-size:18px;margin:24px 0 4px">เอกสารที่แนบ</h2>
-    <p class="muted" id="docHint">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB ต่อไฟล์ · แต่ละประเภทแนบได้หลายไฟล์ · ถ้าแนบผิด กด "ยกเลิก" ที่แถวของไฟล์นั้น</p>
-    <div class="tbl"><table id="docTable" hidden><thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่</th><th></th><th></th></tr></thead><tbody id="docRows"></tbody></table></div>
-    <label for="docKind">ประเภทเอกสาร</label>
-    <select id="docKind" style="max-width:320px"><option value="bank_copy">สำเนาบัญชีธนาคาร</option><option value="contract_doc">เอกสารประกอบสัญญา</option></select>
-    <div class="dl-drop" style="max-width:480px">
-      <label for="docFile" style="margin-top:0">เลือกไฟล์ (เลือกได้หลายไฟล์)</label>
-      <input id="docFile" type="file" multiple accept="application/pdf,image/jpeg,image/png">
-      <ul class="dl-picked" id="docPicked" aria-label="ไฟล์ที่เลือกไว้"></ul>
-    </div>
-    <div><button class="btn" id="upload" type="button">อัปโหลด</button></div>
+    <p class="muted" id="docHint">แนบไฟล์ตามประเภทเอกสารที่ติ๊กไว้ · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แนบได้หลายไฟล์ต่อรายการ · แนบผิดกด "ยกเลิก"</p>
+    <div id="docArea"></div>
     <div class="msg" id="m4" role="status"></div>
 
     <div style="margin-top:28px"><button class="btn line" id="signout" type="button">ออกจากการตรวจสอบ</button></div>
@@ -122,7 +114,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-  import { renderChecklist, readChecklist, filePicker, uploadAll, DOC_LABEL } from "/doc-upload.js";
+  import { renderChecklist, readChecklist, renderDocTable, uploadAll, DOC_LABEL } from "/doc-upload.js";
 
   const $ = (id) => document.getElementById(id);
   const KEY = "spd-applicant";
@@ -221,8 +213,11 @@
     $("noteBox").innerHTML = m.review_note ? '<div class="note"><b>หมายเหตุจากฝ่ายการตลาด:</b> ' + m.review_note.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])) + "</div>" : "";
     const fix = m.status === "needs_fix";
     $("fix").hidden = !fix;
+    checklist = m.doc_checklist || { items: {} };
     if (fix) { $("fCompany").value = m.company_name || ""; $("fAddress").value = m.address || ""; $("fPhone").value = m.phone || ""; $("fTax").value = m.tax_id || "";
-      renderChecklist($("fChecklist"), "f_ck_", m.doc_checklist); }
+      renderChecklist($("fChecklist"), "f_ck_", m.doc_checklist);
+      // ticking an item adds its row to the document table below
+      $("fChecklist").onchange = () => { checklist = readChecklist($("fChecklist")); drawDocs(); }; }
     show(3);
     loadDocs();
   }
@@ -235,57 +230,35 @@
     await loadStatus();
   };
 
+  // documents: one row per ticked checklist item (+ bank copy, other), files open / cancel / add per row
+  let checklist = { items: {} }, docs = [], canDelete = false;
   async function loadDocs() {
     const r = await api("/api/member/docs");
     if (!r.ok) return;
-    const rows = r.data.documents || [];
-    const canDelete = r.data.canDelete === true;
-    const banks = rows.filter((d) => d.kind === "bank_copy").length;
-    $("docTable").hidden = !rows.length;
-    // bank copies first, then contract documents, newest first within each kind
-    rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "bank_copy" ? -1 : 1));
-    $("docRows").replaceChildren(...rows.map((d) => {
-      const tr = document.createElement("tr");
-      const cells = [DOC[d.kind] || d.kind, d.filename, fmt(d.created_at)].map((t) => { const td = document.createElement("td"); td.textContent = t; return td; });
-      const open = document.createElement("td");
-      if (d.url) { const a = document.createElement("a"); a.href = d.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "เปิดไฟล์"; open.append(a); } else open.textContent = "-";
-      const act = document.createElement("td");
-      if (canDelete) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "cancel"; b.textContent = "ยกเลิก";
-        b.setAttribute("aria-label", "ยกเลิกไฟล์ " + d.filename);
-        b.onclick = () => removeDoc(d, d.kind === "bank_copy" && banks <= 1);
-        act.append(b);
-      }
-      tr.append(...cells, open, act);
-      return tr;
-    }));
+    docs = r.data.documents || []; canDelete = r.data.canDelete === true;
+    drawDocs();
   }
-
-  async function removeDoc(d, lastBank) {
-    if (lastBank) return say($("m4"), ERR.last_bank_copy, "bad");
-    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?\nไฟล์จะถูกลบออกจากใบสมัคร")) return;
+  function drawDocs() {
+    renderDocTable({ container: $("docArea"), checklist, docs, canEdit: canDelete,
+      onAdd: addFiles, onDelete: removeDoc,
+      onReject: (f, why) => say($("m4"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad") });
+  }
+  async function removeDoc(d) {
+    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?")) return;
     const r = await api("/api/member/docs", { method: "POST", body: { op: "delete", id: d.id } });
     if (!r.ok) return say($("m4"), errOf(r), "bad");
     say($("m4"), "ยกเลิกไฟล์ " + d.filename + " แล้ว", "ok");
     loadDocs();
   }
-
-  const picked = filePicker($("docFile"), $("docPicked"), (f, why) => say($("m4"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
-
-  $("upload").onclick = async () => {
-    const files = picked.files();
-    if (!files.length) return say($("m4"), "กรุณาเลือกไฟล์", "bad");
-    const kind = $("docKind").value;
+  async function addFiles(kind, files) {
     const res = await uploadAll({ sb, api, items: files.map((file) => ({ file, kind })),
       onProgress: (i, n) => say($("m4"), "กำลังอัปโหลดไฟล์ " + i + "/" + n) });
-    picked.clear();
     if (res.failed.length) {
       say($("m4"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์ · ไม่สำเร็จ " + res.failed.length + " ไฟล์: " +
         res.failed.map((f) => f.name + " (" + (ERR[f.reason] || f.reason) + ")").join(", "), "bad");
-    } else say($("m4"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์", "ok");
+    } else say($("m4"), "แนบ " + (DOC[kind] || kind) + " แล้ว " + res.done.length + " ไฟล์", "ok");
     loadDocs();
-  };
+  }
 
   $("signout").onclick = () => { forget(); show(1); say($("m1"), ""); };
 

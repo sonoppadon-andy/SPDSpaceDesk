@@ -106,6 +106,10 @@
       "destination": "/api/member?action=bookings"
     },
     {
+      "source": "/api/member/booking-files",
+      "destination": "/api/member?action=booking-files"
+    },
+    {
       "source": "/api/member/register",
       "destination": "/api/member?action=register"
     },

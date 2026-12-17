@@ -163,6 +163,43 @@
   button.kpi .l{font-size:13px;color:var(--muted);margin-top:6px}
 
   .subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .tools{margin:4px 0 12px}
+  .info-tag{color:#2F5F8F;border-color:rgba(47,95,143,.5)}
+  .fbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;max-width:860px}
+  .fhead{margin:0 0 6px;font-size:13px;font-weight:600}
+  .frow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:#FBF4E6;margin-bottom:4px;font-size:13.5px}
+  .frow .fn{flex:1;min-width:0;overflow-wrap:anywhere}
+  .fi{font-size:10px;font-weight:700;color:#fff;background:#6F4E37;border-radius:4px;padding:1px 5px}
+  .fopen{font-size:12.5px;border:1px solid rgba(111,78,55,.5);border-radius:6px;padding:2px 9px;color:#6F4E37;text-decoration:none;white-space:nowrap}
+  .dlist{list-style:none;margin:8px 0;padding:0;border:1px solid var(--line);border-radius:10px;max-width:860px}
+  .dlist li{display:grid;grid-template-columns:minmax(200px,36%) 1fr auto;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px dashed var(--line);font-size:14px}
+  .dlist li:last-child{border-bottom:0}
+  .dlist .dk{color:var(--muted)}
+  .dlist li > .tag{justify-self:start}
+  .muted{color:var(--muted)}
+  .grid{max-width:none}
+  .grid th{white-space:nowrap;vertical-align:bottom}
+  .grid th .en{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+  .grid td{vertical-align:middle}
+  .cell{padding:5px 7px !important;font-size:13px !important;border-radius:6px !important;max-width:none !important;width:auto}
+  select.cell{min-width:0;width:150px}
+  .grid td,.grid th{padding:6px 5px}
+  .tscroll{overflow-x:auto;margin:4px 0 10px}
+  .sec-h{font-size:15px;font-weight:600;margin:18px 0 6px}
+  .en.i{display:inline;margin-left:6px;font-size:12px;font-weight:400;color:var(--muted)}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);margin-top:2px}
+  .thumb{width:84px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:#fff}
+  button.xs,.fbtn{padding:5px 10px;font-size:13px}
+  .fbtn{display:inline-flex;align-items:center;cursor:pointer;border-radius:6px}
+  .danger{color:#A4442F !important;border-color:rgba(164,68,47,.55) !important}
+  .grow{flex:1}
+  .rm-row td{opacity:.5;text-decoration:line-through}
+  .rm-row td:last-child{opacity:1;text-decoration:none}
+  .hist{list-style:none;margin:0;padding:0;max-width:860px}
+  .hist li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .info{font-size:12.5px;color:#2F5F8F;margin-top:2px}
+  .card2{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:rgba(255,253,247,.7)}
+  .row.tight{margin-top:0;gap:6px}
   .subtab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);font:inherit;cursor:pointer;transition:background .15s ease}
   .subtab:hover{background:#F6EFDD}
   .subtab[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:#C5A153}
@@ -211,7 +248,14 @@
     display_name_required: "กรุณากรอกชื่อที่แสดง", email_invalid: "อีเมลไม่ถูกต้อง", target_invalid: "กรุณาเลือกประเภทบัญชี",
     not_found: "ไม่พบข้อมูลนี้ในระบบ", already_exists: "มีอีเมลนี้ในระบบแล้ว", note_required: "กรุณาระบุเหตุผลเมื่อไม่อนุมัติ",
     self_approval_forbidden: "ไม่สามารถอนุมัติคำขอที่ตนเองส่งได้", data_changed: "ข้อมูลเปลี่ยนไปหลังส่งคำขอ ต้องส่งคำขอใหม่",
-    bank_copy_missing: "ยังไม่มีสำเนาบัญชีธนาคาร อนุมัติไม่ได้ ให้ส่งกลับเพื่อให้ผู้สมัครแนบก่อน",
+    area_taken: "อนุมัติไม่ได้: พื้นที่นี้มีงานที่อนุมัติแล้วในช่วงวันเดียวกัน ให้ไม่อนุมัติพร้อมเหตุผล หรือส่งกลับให้ปรับวัน/พื้นที่",
+    not_pending_executive: "คำขอนี้ถูกตัดสินไปแล้ว (อาจกดซ้ำ) กรุณารีเฟรชรายการ",
+    not_pending_reviewer: "คำขอนี้ถูกตัดสินไปแล้ว กรุณารีเฟรชรายการ", not_pending_marketing: "คำขอนี้ถูกตัดสินไปแล้ว กรุณารีเฟรชรายการ",
+    not_reviewable: "ใบสมัครนี้ถูกตัดสินไปแล้ว กรุณารีเฟรชรายการ",
+    layout_fields_required: "กรุณาเลือกพื้นที่และไฟล์", file_type_not_allowed: "อนุญาตเฉพาะ PDF, JPG หรือ PNG", file_too_large: "ไฟล์ใหญ่เกินกำหนด",
+    area_id_invalid: "รหัสพื้นที่ใช้ได้เฉพาะ a-z, 0-9 และ -", area_name_required: "กรุณากรอกชื่อพื้นที่", category_invalid: "หมวดไม่ถูกต้อง",
+    price_invalid: "ราคาต้องเป็นตัวเลขไม่ติดลบ", name_required: "กรุณากรอกชื่อ", discount_value_invalid: "ค่าส่วนลดไม่ถูกต้อง (เปอร์เซ็นต์ไม่เกิน 100)",
+    revenue_fields_required: "กรุณากรอกรหัส ชื่อ และ Profit Center ให้ครบ",
     not_pending: "คำขอนี้ดำเนินการไปแล้ว", not_cancellable: "ยกเลิกได้เฉพาะคำขอที่ยังรอดำเนินการ",
     maintenance: "ระบบปิดปรับปรุงอยู่ในขณะนี้", server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่"
   };
@@ -220,7 +264,8 @@
       ["ผู้ใช้งาน", "ขอเพิ่มหรือระงับบัญชี", "users"],
       ["Price List", "ขอเพิ่มหรือแก้ไขรายปี", "prices"],
       ["ผังพื้นที่", "ขออัปโหลดผังรายพื้นที่", "layouts"],
-      ["รหัสรายได้และส่วนลด", "ขอแก้ไข", "codes"],
+      ["รหัสรายได้", "ขอแก้ไข", "codes"],
+      ["ส่วนลด", "ขอแก้ไข", "discounts"],
       ["เอกสารอ้างอิง", "ขอแก้ไข", "refdocs"],
       ["ปิดหรือเปิดระบบ", "ขอปรับปรุงระบบ", "maintenance"],
       ["คำขอของฉัน", "ติดตามสถานะ", "my-requests"]
@@ -234,10 +279,10 @@
       ["เตือนลูกค้า", "ค้างชำระเกิน 3 วัน", null],
     ] },
     reviewer: { th: "ผู้ตรวจสอบ", items: [
-      ["คำขอรอตรวจ", "ตรวจราคา วัน และเอกสาร แล้วส่งต่อผู้บริหาร หรือส่งกลับการตลาด", "review"], ["Dashboard", "ภาพรวมงานตรวจ", "reviewer-dashboard"]
+      ["Dashboard", "ภาพรวมงานตรวจ", "reviewer-dashboard"], ["คำขอรอตรวจ", "ตรวจราคา วัน และเอกสาร แล้วส่งต่อผู้บริหาร หรือส่งกลับการตลาด", "review"]
     ], note: "ความเห็นของผู้ตรวจสอบไม่แสดงให้สมาชิก" },
     executive: { th: "ผู้บริหารอาคาร", items: [
-      ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติคำขอที่ผู้ตรวจสอบส่งต่อ", "exec-queue"], ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่จัดงาน", "exec-report"], ["Dashboard", "ภาพรวมงานอนุมัติ", "exec-dashboard"]
+      ["Dashboard", "ภาพรวมงานอนุมัติ", "exec-dashboard"], ["คำขอรออนุมัติ", "อนุมัติหรือไม่อนุมัติคำขอที่ผู้ตรวจสอบส่งต่อ", "exec-queue"], ["ส่งออกรายงาน Excel", "รายการที่อนุมัติแล้วตามช่วงวันที่จัดงาน", "exec-report"]
     ] },
     manager_admin: { th: "Manager Admin", items: [
       ["คำขอจากแอดมิน", "อนุมัติหรือปฏิเสธ", "pending"],
@@ -477,53 +522,150 @@
     return wrap;
   }
 
-  // checklist the applicant ticked, and every attached file grouped by kind
+  // ----- shared helpers for review queues -----
+  const evName = (n) => /^งาน/.test(String(n || "")) ? n : "งาน " + (n || "");
+  // event layout / design files the member attached to the request
+  function filesBlock(files) {
+    const list = files || [];
+    return el("div", { class: "fbox" },
+      el("p", { class: "fhead", text: "เอกสารแนบ (รูปแบบกิจกรรม) · " + list.length + " ไฟล์" }),
+      ...(list.length ? list.map((f) => el("div", { class: "frow" }, el("span", { class: "fi", text: (f.mime || "").includes("pdf") ? "PDF" : "IMG" }),
+        el("span", { class: "fn", text: f.filename }),
+        f.url ? el("a", { class: "fopen", href: f.url, target: "_blank", rel: "noopener", text: "เปิดดู" }) : "")) : [el("p", { class: "note", text: "ลูกค้าไม่ได้แนบไฟล์" })]));
+  }
+  // search by event / company, event date and area; newest request first
+  function queueTools(onChange) {
+    const q = el("input", { type: "text", placeholder: "ค้นหาชื่องาน บริษัท หรือรหัส", style: "max-width:300px" });
+    const d = el("input", { type: "date", title: "วันจัดงาน", style: "max-width:170px" });
+    const a = el("select", { style: "max-width:220px" }, el("option", { value: "", text: "ทุกพื้นที่" }));
+    [q, d, a].forEach((x) => x.addEventListener("input", onChange));
+    return { node: el("div", { class: "row tools" }, q, d, a, el("span", { class: "tag", text: "ยื่นล่าสุดก่อน" })),
+      setAreas(list) { const cur = a.value; a.replaceChildren(el("option", { value: "", text: "ทุกพื้นที่" }), ...[...new Set(list)].sort().map((n) => el("option", { value: n, text: n }))); a.value = cur; },
+      match(b) {
+        const t = q.value.trim().toLowerCase();
+        if (t && ![b.event_name, b.member?.company_name, b.ref_code, b.group_code].some((v) => String(v || "").toLowerCase().includes(t))) return false;
+        if (d.value && !(b.start_date <= d.value && d.value <= b.end_date)) return false;
+        if (a.value && b.area_name !== a.value) return false;
+        return true;
+      } };
+  }
+  const byNewest = (x, y) => String(y.created_at || "").localeCompare(String(x.created_at || ""));
+  const planText = (b) => b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.billing_mode === "week" ? b.qty + " สัปดาห์ (รายสัปดาห์)" : b.qty + " " + b.billing_mode;
+  const groupNote = (b) => b.group_code && b.group_code !== b.ref_code ? " · คำขอเดียวกับ " + b.group_code : "";
+
+  // documents the applicant attached, one line per type (vertical); ticked items without a file are flagged
   function memberDocsBlock(m) {
     const ticked = (m.doc_checklist && m.doc_checklist.items) || {};
-    const names = CHECKLIST.flatMap((g) => g.items.filter(([k]) => ticked[k]).map(([, label]) => label));
     const legacy = m.doc_checklist && m.doc_checklist.contractDocsReady === true;
     const docs = m.documents || [];
-    const group = (kind) => {
-      const list = docs.filter((d) => d.kind === kind);
-      return el("p", null, el("span", { text: DOC_LABEL[kind] + " (" + list.length + " ไฟล์): " }),
-        ...(list.length ? list.flatMap((d, i) => [i ? " · " : "", d.url ? el("a", { href: d.url, target: "_blank", rel: "noopener", text: d.filename }) : d.filename])
-          : [el("span", { text: kind === "bank_copy" ? "ยังไม่ได้แนบ (ต้องมีก่อนอนุมัติ)" : "ยังไม่ได้แนบ", style: kind === "bank_copy" ? "color:var(--bad,#8C2F2F)" : "" })]));
-    };
+    const order = ["id_card", "house_reg", "company_cert", "poa", "pp20", "bank_copy", "other", "contract_doc"];
+    const kinds = order.filter((k) => ticked[k] || docs.some((d) => d.kind === k));
+    const rows = [];
+    for (const k of kinds) {
+      const list = docs.filter((d) => d.kind === k);
+      if (!list.length) { rows.push(el("li", null, el("span", { class: "dk", text: DOC_LABEL[k] || k }), el("span", { class: "tag bad-tag", text: "ติ๊กไว้แต่ยังไม่ได้แนบ" }), el("span"))); continue; }
+      list.forEach((d) => rows.push(el("li", null, el("span", { class: "dk", text: DOC_LABEL[k] || k }), el("span", { text: d.filename }),
+        d.url ? el("a", { class: "fopen", href: d.url, target: "_blank", rel: "noopener", text: "เปิดดู" }) : el("span"))));
+    }
     return el("div", null,
-      el("p", { text: "เอกสารที่ติ๊กว่าจัดเตรียมได้: " + (names.length ? names.join(", ") : legacy ? "ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว (แบบเดิม)" : "ไม่ได้ติ๊ก") }),
-      group("bank_copy"), group("contract_doc"));
+      legacy ? el("p", { class: "note", text: "ใบสมัครแบบเดิม: ยืนยันว่าเตรียมเอกสารสัญญาครบแล้ว" }) : "",
+      rows.length ? el("ul", { class: "dlist" }, ...rows) : el("p", { class: "note", text: "ไม่ได้ติ๊กเอกสารและไม่ได้แนบไฟล์" }));
   }
 
   function panelMembersReview() {
     const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
     const msg = el("div", { class: "msg" });
-    async function load() {
-      const r = await api("/api/marketing/members");
-      if (!r.ok) return say(msg, false, errText(r));
-      const items = r.data.members.map((m) => {
+    let tab = "pending", all = [];
+    const search = el("input", { type: "text", placeholder: "ค้นหาชื่อบริษัท หรือรหัสอ้างอิง", style: "max-width:340px" });
+    search.addEventListener("input", () => draw());
+    const tabBtn = (key, label) => el("button", { type: "button", class: "subtab", "aria-pressed": String(tab === key), onclick: () => { tab = key; draw(); } }, label);
+    function draw() {
+      const t = search.value.trim().toLowerCase();
+      const want = tab === "pending" ? "pending_marketing" : "needs_fix";
+      const list = all.filter((m) => m.status === want)
+        .filter((m) => !t || [m.company_name, m.ref_code].some((v) => String(v || "").toLowerCase().includes(t)))
+        .sort((a, b) => String(b.last_change_at || b.created_at).localeCompare(String(a.last_change_at || a.created_at)));
+      const nPending = all.filter((m) => m.status === "pending_marketing").length, nFix = all.length - nPending;
+      const items = list.map((m) => {
         const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อส่งกลับหรือไม่อนุมัติ)" });
+        const pill = m.status === "needs_fix" ? ["รอผู้สมัครแก้ไข", "pending-tag"] : m.resubmitted ? ["แก้ไขแล้วส่งกลับ", "info-tag"] : ["รอตรวจ", ""];
         return el("div", { class: "req" },
-          el("p", null, el("b", { text: m.company_name }), "  ", el("span", { class: "tag " + (m.status === "needs_fix" ? "pending-tag" : ""), text: m.status === "needs_fix" ? "รอแก้ไข" : "รอตรวจ" })),
-          el("p", { text: "รหัสอ้างอิง " + m.ref_code + " · ส่งเมื่อ " + fmt(m.created_at) }),
-          el("p", { text: "อีเมล " + m.email + " · โทร " + m.phone }),
-          el("p", { text: "ที่อยู่ " + m.address }),
-          el("p", { text: "เลขผู้เสียภาษี " + m.tax_id }),
+          el("p", null, el("b", { text: m.company_name }), "  ", el("span", { class: "tag " + pill[1], text: pill[0] })),
+          el("p", { class: "muted", text: "รหัสอ้างอิง " + m.ref_code + " · ยื่นใบสมัคร " + fmt(m.created_at) + (m.resubmitted ? " · ส่งกลับมาตรวจใหม่ " + fmt(m.last_change_at) : "") }),
+          el("p", { text: "อีเมล " + m.email + " · โทร " + m.phone + " · ที่อยู่ " + m.address + " · เลขผู้เสียภาษี " + m.tax_id }),
           memberDocsBlock(m),
-          m.review_note ? el("p", { text: "หมายเหตุครั้งก่อน: " + m.review_note }) : "",
+          m.review_note ? el("p", { class: "note", text: "หมายเหตุที่ส่งกลับ: " + m.review_note }) : "",
+          m.status === "needs_fix" ? el("p", { class: "note", text: "รอผู้สมัครแก้ไขและส่งกลับ ใบสมัครจะกลับไปที่แท็บ \"รอตรวจ\" เอง" }) :
           el("div", { class: "row" },
-            el("button", { class: "primary", type: "button", onclick: () => review(m.id, "approve", note.value) }, "อนุมัติ"),
-            el("button", { class: "ghost", type: "button", onclick: () => review(m.id, "return", note.value) }, "ส่งกลับให้แก้ไข"),
-            el("button", { class: "ghost", type: "button", onclick: () => review(m.id, "reject", note.value) }, "ไม่อนุมัติ"),
+            el("button", { class: "primary", type: "button", onclick: () => review(m, "approve", note.value) }, "อนุมัติ"),
+            el("button", { class: "ghost", type: "button", onclick: () => review(m, "return", note.value) }, "ส่งกลับให้แก้ไข"),
+            el("button", { class: "ghost", type: "button", onclick: () => review(m, "reject", note.value) }, "ไม่อนุมัติ"),
             note));
       });
-      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีใบสมัครรอตรวจ" })]));
+      wrap.replaceChildren(
+        el("div", { class: "subtabs" }, tabBtn("pending", "รอตรวจ (" + nPending + ")"), tabBtn("fix", "รอผู้สมัครแก้ไข (" + nFix + ")")),
+        msg, el("div", { class: "row tools" }, search),
+        ...(items.length ? items : [el("p", { class: "note", text: tab === "pending" ? "ไม่มีใบสมัครรอตรวจ" : "ไม่มีใบสมัครที่รอผู้สมัครแก้ไข" })]));
     }
-    async function review(memberId, action, note) {
-      const r = await api("/api/marketing/review", { method: "POST", body: { memberId, action, note } });
+    async function load() {
+      const r = await api("/api/marketing/members");
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      all = r.data.members || [];
+      draw();
+    }
+    async function review(m, action, note) {
+      const r = await api("/api/marketing/review", { method: "POST", body: { memberId: m.id, action, note } });
       if (!r.ok) return say(msg, false, errText(r));
-      const mailNote = r.data.mail === "failed" ? " (ส่งอีเมลแจ้งผู้สมัครไม่สำเร็จ ต้องแจ้งเองทางอื่น)" : "";
-      say(msg, true, "บันทึกผลแล้ว" + mailNote);
-      load();
+      const mailNote = r.data.mail === "failed" ? " (ส่งอีเมลแจ้งผู้สมัครไม่สำเร็จ ต้องแจ้งเองทางอื่น)" : r.data.mail === "sent" ? " · ส่งอีเมลแจ้งผู้สมัครแล้ว" : "";
+      const what = { approve: "อนุมัติ " + m.company_name + " แล้ว", reject: "บันทึกไม่อนุมัติ " + m.company_name + " แล้ว",
+        return: "ส่งกลับให้ " + m.company_name + " (" + m.ref_code + ") แก้ไขแล้ว · ย้ายไปแท็บ \"รอผู้สมัครแก้ไข\"" }[action];
+      await load();               // the card leaves this tab
+      say(msg, true, "✓ " + what + mailNote);
+    }
+    load();
+    return wrap;
+  }
+
+  // one booking queue: search / date / area filters, newest first, files on every card
+  function queuePanel(cfg) {
+    const focus = cfg.focus || null;
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    let all = [];
+    const tools = queueTools(() => draw());
+    function draw() {
+      const list = all.filter(tools.match).sort(byNewest);
+      const items = list.map((b) => {
+        const note = el("input", { type: "text", placeholder: cfg.notePlaceholder });
+        return el("div", { class: "req", "data-ref": b.ref_code },
+          el("p", null, el("b", { text: evName(b.event_name) }), "  ", el("span", { class: "tag pending-tag", text: cfg.tag })),
+          el("p", { class: "muted", text: "รหัส " + b.ref_code + groupNote(b) + " · บริษัท " + (b.member ? b.member.company_name : "-") + " · ลูกค้ายื่นคำขอ " + fmt(b.created_at) }),
+          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
+          el("p", { text: "รูปแบบ " + planText(b) + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
+          ...(cfg.lines ? cfg.lines(b).map((l) => el("p", { class: "note", text: l })) : []),
+          filesBlock(b.files),
+          el("div", { class: "row" }, ...cfg.actions.map(([action, label, cls]) =>
+            el("button", { class: cls, type: "button", onclick: () => decide(b.id, action, note.value) }, label)), note));
+      });
+      wrap.replaceChildren(tools.node, msg, ...(items.length ? items : [el("p", { class: "note", text: all.length ? "ไม่พบคำขอตามเงื่อนไขที่ค้นหา" : cfg.empty })]));
+      if (focus) {
+        const card = wrap.querySelector('[data-ref="' + focus + '"]');
+        if (card) { card.style.background = "#F6EFDD"; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }
+    }
+    async function load() {
+      const r = await api(cfg.url);
+      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
+      all = r.data.bookings || [];
+      tools.setAreas(all.map((b) => b.area_name));
+      draw();
+    }
+    async function decide(id, action, note) {
+      const r = await api(cfg.decideUrl, { method: "POST", body: { id, action, note } });
+      if (!r.ok) return say(msg, false, errText(r));
+      const mail = r.data.mail === "sent" ? " · ส่งอีเมลแจ้งลูกค้าแล้ว" : r.data.mail === "failed" ? " · ส่งอีเมลไม่สำเร็จ ต้องแจ้งลูกค้าเอง" : "";
+      await load();
+      say(msg, true, cfg.done[action] + mail);
     }
     load();
     return wrap;
@@ -531,40 +673,10 @@
 
   function panelBookings() {
     const focus = ADM.focusRef; ADM.focusRef = null;
-    const wrap = el("div", { class: "block" }, el("p", { class: "loading", text: "กำลังโหลดรายการ" }, el("span", { class: "dots" }, el("i"), el("i"), el("i"))));
-    const msg = el("div", { class: "msg" });
-    async function load() {
-      const r = await api("/api/marketing/bookings");
-      if (!r.ok) return say(msg, false, errText(r));
-      const items = r.data.bookings.map((b) => {
-        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อส่งกลับหรือไม่อนุมัติ)" });
-        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
-        return el("div", { class: "req" },
-          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รอการตลาดตรวจ" })),
-          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
-          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
-          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
-          el("div", { class: "row" },
-            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "forward", note.value) }, "ส่งต่อผู้ตรวจสอบ"),
-            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "return", note.value) }, "ส่งกลับให้สมาชิกแก้ไข"),
-            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "reject", note.value) }, "ไม่อนุมัติ"),
-            note));
-      });
-      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอจองรอการตลาดตรวจ" })]));
-      if (focus) {
-        const hit = [...wrap.querySelectorAll("p")].find((p) => p.textContent.includes(focus));
-        if (hit) { const card = hit.closest(".req"); card.style.background = "#F6EFDD"; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
-        else say(msg, false, "คำขอ " + focus + " ไม่ได้อยู่ที่การตลาดแล้ว");
-      }
-    }
-    async function decide(id, action, note) {
-      const r = await api("/api/marketing/bookings/decide", { method: "POST", body: { id, action, note } });
-      if (!r.ok) return say(msg, false, errText(r));
-      say(msg, true, action === "forward" ? "ส่งต่อผู้ตรวจสอบแล้ว" : action === "return" ? "ส่งกลับให้สมาชิกแก้ไขแล้ว" : "บันทึกการไม่อนุมัติแล้ว");
-      load();
-    }
-    load();
-    return wrap;
+    return queuePanel({ url: "/api/marketing/bookings", decideUrl: "/api/marketing/bookings/decide", tag: "รอการตลาดตรวจ", focus,
+      notePlaceholder: "หมายเหตุถึงลูกค้า (จำเป็นเมื่อส่งกลับหรือปฏิเสธ)", empty: "ไม่มีคำขอจองรอการตลาดตรวจ",
+      actions: [["forward", "ส่งต่อผู้ตรวจสอบ", "primary"], ["return", "ส่งกลับเพื่อปรับปรุงข้อมูล", "ghost"], ["reject", "ปฏิเสธคำขอ", "ghost"]],
+      done: { forward: "ส่งต่อผู้ตรวจสอบแล้ว", return: "ส่งกลับให้ลูกค้าปรับปรุงข้อมูลแล้ว", reject: "บันทึกการปฏิเสธคำขอแล้ว" } });
   }
 
   function panelDashboard() {
@@ -667,12 +779,15 @@
       if (!oldData) rows.push({ label: "Price List ปี " + payload.year, from: "ยังไม่มี", to: "สร้างใหม่" });
       for (const it of payload.items || []) {
         const o = before[it.area_id] || {};
+        if (it.area) rows.push({ label: it.area_id + " · ข้อมูลพื้นที่", from: before[it.area_id] ? "(เดิม)" : "ยังไม่มี",
+          to: it.area.active === false ? "ปิดใช้งาน (ลบ)" : [it.area.name, "ชั้น " + (it.area.floor || "-"), it.area.sqm + " ตร.ม.", it.area.category].join(" · ") });
         for (const f of ["day_rate", "day_deposit", "week_rate", "week_deposit", "half_day_rate", "month_rate"]) {
           if (norm(o[f]) !== norm(it[f])) rows.push({ label: it.area_id + " · " + FIELD_TH[f], from: o[f], to: it[f] });
         }
       }
       return rows;
     }
+    if (kind === "layout_upload" && payload.remove) return [{ label: "ผังของ " + payload.area_id, from: (oldData && oldData.filename) || "-", to: "ลบผัง" }];
     const o = oldData || {};
     for (const k of Object.keys(payload || {})) {
       if (k === "id" || k === "path" || k === "token") continue;
@@ -725,135 +840,425 @@
   const loading = () => el("p", { class: "loading", text: "กำลังโหลดข้อมูล" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")));
   const num = (v) => Number(v || 0);
 
+  // ----- admin tables: Excel/CSV helpers -----
+  // CSV with a BOM opens in Excel with Thai intact; .xlsx is read through SheetJS when the browser can load it.
+  function downloadCsv(filename, header, rows) {
+    const q = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const text = "﻿" + [header, ...rows].map((r) => r.map(q).join(",")).join("\r\n");
+    const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), download: filename });
+    document.body.append(a); a.click(); a.remove();
+  }
+  function parseCsv(text) {
+    const rows = []; let row = [], cur = "", inQ = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += c; continue; }
+      if (c === '"') inQ = true; else if (c === ",") { row.push(cur); cur = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter((r) => r.some((v) => String(v).trim() !== ""));
+  }
+  // → array of objects keyed by the header row (lower-case keys)
+  async function readTable(file) {
+    let rows;
+    if (/\.csv$/i.test(file.name)) rows = parseCsv(await file.text());
+    else {
+      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false });
+    }
+    const [head, ...body] = rows;
+    const keys = (head || []).map((h) => String(h).trim().toLowerCase());
+    return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] ?? ""])));
+  }
+  async function myRequests(kind) {
+    const r = await api("/api/admin/changes");
+    return r.ok ? (r.data.requests || []).filter((q) => !kind || q.kind === kind) : [];
+  }
+  function historyBlock(list, label) {
+    if (!list.length) return el("p", { class: "note", text: "ยังไม่มีประวัติ" });
+    return el("ul", { class: "hist" }, ...list.slice(0, 8).map((q) => {
+      const [st, cls] = STATUS[q.status] || [q.status, ""];
+      return el("li", null, el("b", { text: label(q) }), " ", el("span", { class: "tag " + cls, text: st }),
+        el("span", { class: "muted", text: " · " + fmt(q.created_at) + (q.reason ? " · " + q.reason : "") }));
+    }));
+  }
+  const toolbarBtn = (label, onclick, cls) => el("button", { class: cls || "ghost", type: "button", onclick }, label);
+  const fileButton = (label, accept, onfile) => {
+    const inp = el("input", { type: "file", accept, style: "display:none" });
+    inp.addEventListener("change", () => { const f = inp.files[0]; inp.value = ""; if (f) onfile(f); });
+    return el("label", { class: "ghost fbtn" }, label, inp);
+  };
+  const CAT_TH = { primary: "พื้นที่หลัก", secondary: "พื้นที่รอง", minor: "พื้นที่ย่อย (Outdoor)", vending: "ตู้จำหน่ายสินค้า (Vending)", production: "งานถ่ายทำ" };
+  const catSelect = (value, cats) => el("select", { class: "cell" }, ...cats.map((c) => el("option", { value: c, text: CAT_TH[c], selected: c === value ? "selected" : null })));
+  const cellIn = (value, type, w) => el("input", { class: "cell", type: type || "text", value: value ?? "", style: "width:" + (w || 90) + "px;min-width:0" });
+  function layoutThumb(l) {
+    if (!l || !l.url) return el("span", { class: "tag bad-tag", text: "ยังไม่มีผัง" });
+    if ((l.mime || "").includes("pdf")) return el("a", { class: "fopen", href: l.url, target: "_blank", rel: "noopener", text: "ผัง (PDF)" });
+    return el("a", { href: l.url, target: "_blank", rel: "noopener" }, el("img", { class: "thumb", src: l.url, alt: "ผัง", loading: "lazy" }));
+  }
+
+  // ----- Price List: three tables (general / vending / production), every cell editable, layout shown per row -----
   function panelPrices() {
     const wrap = el("div", { class: "block" }, loading());
     const msg = el("div", { class: "msg" });
-    const yearIn = el("input", { type: "number", value: String(ADM.year), style: "max-width:140px" });
-    async function draw(year) {
-      const [c, mine] = await Promise.all([loadCatalog(year), myPending()]);
-      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+    const SECTIONS = [
+      { key: "general", title: "Price List พื้นที่ทั่วไป", en: "General spaces (day / week)", cats: ["primary", "secondary", "minor"],
+        cols: [["day_rate", "รายวัน", "Day rate"], ["day_deposit", "ประกัน/วัน", "Day dep."], ["week_rate", "รายสัปดาห์", "Week rate"], ["week_deposit", "ประกัน/สัปดาห์", "Week dep."]] },
+      { key: "vending", title: "Price List ตู้จำหน่ายสินค้า", en: "Vending machines (monthly)", cats: ["vending"],
+        cols: [["month_rate", "ราคา/เดือน", "B/Month"], ["day_deposit", "เงินประกัน", "Deposit"]] },
+      { key: "production", title: "Price List กองถ่าย", en: "Production shoots (โฆษณา / ถ่ายแบบ / ละคร / ภาพยนตร์)", cats: ["production"],
+        cols: [["day_rate", "ราคา/วัน (< 10 ชม.)", "Per day"], ["half_day_rate", "ครึ่งวัน (< 5 ชม.)", "Half day"], ["day_deposit", "ประกัน/งาน", "Deposit/job"]] },
+    ];
+    const FIELDS = ["day_rate", "day_deposit", "week_rate", "week_deposit", "half_day_rate", "month_rate"];
+    let year = ADM.year, rows = [], c = null, waiting = null;
+
+    function makeRow(area, src, isNew) {
+      const r = { isNew, removed: false, orig: { ...area }, vals: {}, inputs: {} };
+      r.inputs.id = cellIn(area.id, "text", 120); if (!isNew) r.inputs.id.disabled = true;
+      r.inputs.name = cellIn(area.name, "text", 170);
+      r.inputs.floor = cellIn(area.floor, "text", 44);
+      r.inputs.sqm = cellIn(area.sqm, "number", 62);
+      r.inputs.category = catSelect(area.category, ["primary", "secondary", "minor", "vending", "production"]);
+      for (const f of FIELDS) { r.vals[f] = Number(src[f] || 0); r.inputs[f] = cellIn(r.vals[f], "number", 84); }
+      r.inputs.category.addEventListener("change", () => draw());
+      return r;
+    }
+    function areaOf(r) { return { id: r.inputs.id.value.trim(), name: r.inputs.name.value.trim(), floor: r.inputs.floor.value.trim(), sqm: Number(r.inputs.sqm.value || 0), category: r.inputs.category.value }; }
+
+    function sectionTable(sec, start) {
+      const list = rows.filter((r) => sec.cats.includes(r.inputs.category.value));
+      const layoutBy = Object.fromEntries((c.layouts || []).map((l) => [l.area_id, l]));
+      const head = el("tr", null, el("th", { text: "#" }), el("th", null, "ชื่อพื้นที่", el("span", { class: "en", text: "Name / id" })),
+        el("th", null, "ชั้น", el("span", { class: "en", text: "Floor" })), el("th", null, "ตร.ม.", el("span", { class: "en", text: "Sqm" })),
+        el("th", null, "หมวด", el("span", { class: "en", text: "Category" })),
+        ...sec.cols.map(([, th, en]) => el("th", null, th, el("span", { class: "en", text: en }))),
+        el("th", null, "ผัง", el("span", { class: "en", text: "Layout" })), el("th"));
+      const body = list.map((r, i) => el("tr", { class: r.removed ? "rm-row" : "" },
+        el("td", { class: "muted", text: String(start + i) }),
+        el("td", null, r.inputs.name, el("div", { class: "mono" }, "id: ", r.isNew ? r.inputs.id : r.inputs.id.value)),
+        el("td", null, r.inputs.floor), el("td", null, r.inputs.sqm), el("td", null, r.inputs.category),
+        ...sec.cols.map(([f]) => el("td", null, r.inputs[f])),
+        el("td", null, layoutThumb(layoutBy[r.inputs.id.value])),
+        el("td", null, el("button", { class: "ghost xs", type: "button", onclick: () => {
+          if (r.isNew) { rows = rows.filter((x) => x !== r); } else r.removed = !r.removed; draw(); } }, r.removed ? "คืนค่า" : "ลบ"))));
+      return [el("h3", { class: "sec-h" }, sec.title, el("span", { class: "en i", text: sec.en })),
+        el("div", { class: "tscroll" }, el("table", { class: "grid" }, el("thead", null, head), el("tbody", null, ...body))), list.length];
+    }
+
+    function collect() {
+      return rows.map((r) => {
+        const a = areaOf(r);
+        const it = { area_id: a.id };
+        for (const f of FIELDS) it[f] = Number(r.inputs[f].value || 0);
+        const changedArea = r.isNew || r.removed || ["name", "floor", "category"].some((k) => String(a[k]) !== String(r.orig[k] ?? "")) || Number(a.sqm) !== Number(r.orig.sqm || 0);
+        if (changedArea) it.area = { name: a.name, floor: a.floor, sqm: a.sqm, category: a.category, active: !r.removed };
+        return it;
+      });
+    }
+
+    async function load(y) {
+      year = y;
+      const [cat, mine] = await Promise.all([loadCatalog(y), myRequests("price_list_publish")]);
+      if (!cat) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      c = cat;
+      waiting = mine.find((q) => q.status === "pending" && Number(q.payload?.year) === Number(y)) || null;
       const cur = Object.fromEntries(c.prices.map((p) => [p.area_id, p]));
       const prev = Object.fromEntries(c.previousPrices.map((p) => [p.area_id, p]));
-      // waiting for approval, per field: pending value differs from the published one
-      const waiting = mine.find((q) => q.kind === "price_list_publish" && Number(q.payload?.year) === Number(year));
-      const pendingCell = {};
-      for (const it of waiting?.payload?.items || []) {
-        for (const f of ["day_rate", "day_deposit", "week_rate", "week_deposit", "half_day_rate", "month_rate"]) {
-          const published = cur[it.area_id]?.[f];
-          if (norm(published) !== norm(it[f])) (pendingCell[it.area_id] ||= {})[f] = it[f];
-        }
-      }
-      const fields = ["day_rate", "day_deposit", "week_rate", "week_deposit", "half_day_rate", "month_rate"];
-      const rowsIn = c.areas.filter((a) => a.active).map((a) => {
-        const src = cur[a.id] || prev[a.id] || {};
-        const inputs = {};
-        for (const f of fields) {
-          const isPending = pendingCell[a.id] && pendingCell[a.id][f] !== undefined;
-          const value = isPending ? pendingCell[a.id][f] : num(src[f]);
-          inputs[f] = lockStyle(el("input", { type: "number", min: "0", value: num(value), style: "width:90px" }), isPending);
-        }
-        return { area: a, inputs };
-      });
-      const table = el("table", null,
-        el("thead", null, el("tr", null, ...["พื้นที่", "รายวัน", "ประกันรายวัน", "รายสัปดาห์", "ประกันรายสัปดาห์", "ครึ่งวัน", "รายเดือน"].map((h) => el("th", { text: h })))),
-        el("tbody", null, ...rowsIn.map((r) => el("tr", null, el("td", { text: r.area.name }),
-          el("td", null, r.inputs.day_rate), el("td", null, r.inputs.day_deposit),
-          el("td", null, r.inputs.week_rate), el("td", null, r.inputs.week_deposit),
-          el("td", null, r.inputs.half_day_rate), el("td", null, r.inputs.month_rate)))));
-      const reason = reasonBox();
-      const hasWaiting = !!waiting;
-      const sendBtn = el("button", { class: "primary", type: "button", disabled: hasWaiting ? "disabled" : null, onclick: async () => {
-        const items = rowsIn.map((r) => ({ area_id: r.area.id,
-          day_rate: r.inputs.day_rate.value, day_deposit: r.inputs.day_deposit.value,
-          week_rate: r.inputs.week_rate.value, week_deposit: r.inputs.week_deposit.value,
-          half_day_rate: r.inputs.half_day_rate.value, month_rate: r.inputs.month_rate.value }));
-        await submitChange({ kind: "price_list_publish", reason: reason.value, payload: { year: Number(yearIn.value), items } }, msg);
-      } }, hasWaiting ? "มีคำขอปีนี้รออนุมัติอยู่" : "ส่งคำขอเผยแพร่ Price List");
-      wrap.replaceChildren(
-        el("div", { class: "row" }, el("label", { text: "ปี" }), yearIn, el("button", { class: "ghost", type: "button", onclick: () => draw(Number(yearIn.value)) }, "โหลดปีนี้")),
-        el("p", { class: "note", text: hasWaiting ? "ช่องที่มีขอบทองกำลังรออนุมัติ แก้ไขไม่ได้จนกว่า Manager Admin จะตัดสิน" : "ช่องว่างจะเติมจากปีก่อนหน้าให้อัตโนมัติ แก้ไขแล้วส่งคำขอ ฝ่ายบริหารจะเปรียบเทียบกับของเดิมก่อนอนุมัติ" }),
-        el("div", { style: "overflow-x:auto" }, table),
-        el("label", { text: "เหตุผล" }), reason,
-        el("div", { class: "row" }, sendBtn), msg);
+      rows = c.areas.filter((a) => a.active).map((a) => makeRow(a, cur[a.id] || prev[a.id] || {}, false));
+      history = mine;
+      draw();
     }
-    draw(ADM.year);
+    let history = [];
+    function draw() {
+      const years = [...new Set([...(c.priceYears || []).map((p) => p.year), year])].sort();
+      const ysel = el("select", { style: "max-width:200px" }, ...years.map((y) => el("option", { value: y, text: String(y) + ((c.priceYears || []).find((p) => p.year === y) ? "" : " (ใหม่ ยังไม่เผยแพร่)"), selected: y === year ? "selected" : null })));
+      ysel.addEventListener("change", () => load(Number(ysel.value)));
+      const newYear = el("input", { type: "number", placeholder: "เช่น " + (year + 1), style: "max-width:110px" });
+      const reason = el("input", { type: "text", placeholder: "เหตุผลของการเผยแพร่ (จำเป็น)", style: "min-width:260px;flex:1" });
+      let n = 1; const blocks = [];
+      for (const sec of SECTIONS) { const [h, t, count] = sectionTable(sec, n); n += count; blocks.push(h, t); }
+      wrap.replaceChildren(
+        el("div", { class: "row" }, el("b", { text: "ปี / Year" }), ysel, newYear,
+          toolbarBtn("+ เพิ่ม Price List ปีใหม่ (คัดลอกจากปี " + year + ")", () => { const y = Number(newYear.value); if (y > 2000 && y < 2101) load(y); else say(msg, false, "กรุณากรอกปีที่ถูกต้อง"); })),
+        el("p", { class: "note", text: "คำขอใหม่ใช้ Price List ของปีที่ตรงกับวันเริ่มสัญญา · เผยแพร่ฉบับใหม่แล้ว ฉบับเดิมเก็บไว้ดูย้อนหลังได้ · ราคาไม่รวม VAT" }),
+        el("div", { class: "row" },
+          toolbarBtn("+ เพิ่มพื้นที่", () => { rows.push(makeRow({ id: "", name: "", floor: "", sqm: 0, category: "primary" }, {}, true)); draw(); }),
+          toolbarBtn("ดาวน์โหลด Excel (CSV)", () => downloadCsv("price-list-" + year + ".csv",
+            ["id", "name", "floor", "sqm", "category", ...FIELDS],
+            rows.map((r) => { const a = areaOf(r); return [a.id, a.name, a.floor, a.sqm, a.category, ...FIELDS.map((f) => r.inputs[f].value)]; }))),
+          fileButton("นำเข้า Excel / CSV", ".csv,.xlsx,.xls", async (f) => {
+            try {
+              const data = await readTable(f); let upd = 0, add = 0;
+              for (const d of data) {
+                const id = String(d.id || "").trim(); if (!id) continue;
+                let r = rows.find((x) => x.inputs.id.value === id) || rows.find((x) => x.inputs.name.value === String(d.name || "").trim());
+                if (!r) { r = makeRow({ id, name: d.name || "", floor: d.floor || "", sqm: Number(d.sqm || 0), category: d.category || "primary" }, {}, true); rows.push(r); add++; } else upd++;
+                for (const k of ["name", "floor", "sqm"]) if (d[k] !== undefined && d[k] !== "") r.inputs[k].value = d[k];
+                if (CAT_TH[d.category]) r.inputs.category.value = d.category;
+                for (const fld of FIELDS) if (d[fld] !== undefined && d[fld] !== "") r.inputs[fld].value = Number(String(d[fld]).replace(/,/g, ""));
+              }
+              draw(); say(msg, true, "นำเข้าแล้ว: แก้ไข " + upd + " แถว · เพิ่ม " + add + " แถว (ยังไม่เผยแพร่)");
+            } catch (e) { say(msg, false, "อ่านไฟล์ไม่สำเร็จ ใช้ไฟล์ CSV ที่ดาวน์โหลดจากหน้านี้เป็นแม่แบบ"); }
+          }),
+          toolbarBtn("ทิ้งร่าง", () => load(year)),
+          el("span", { class: "grow" }),
+          waiting ? el("span", { class: "tag pending-tag", text: "มีคำขอเผยแพร่ปี " + year + " รออนุมัติ" }) : ""),
+        ...blocks,
+        el("div", { class: "row" }, reason,
+          el("button", { class: "primary", type: "button", disabled: waiting ? "disabled" : null, onclick: async () => {
+            for (const r of rows) { const a = areaOf(r); if (!/^[a-z0-9-]{2,60}$/.test(a.id)) return say(msg, false, "รหัสพื้นที่ \"" + (a.id || "(ว่าง)") + "\" ใช้ได้เฉพาะ a-z, 0-9 และ -"); if (!a.name) return say(msg, false, "กรุณากรอกชื่อพื้นที่ให้ครบ"); }
+            await submitChange({ kind: "price_list_publish", reason: reason.value, payload: { year, items: collect() } }, msg);
+            load(year);
+          } }, "เผยแพร่ (ส่งคำขอ)")),
+        msg,
+        el("h3", { class: "sec-h" }, "ประวัติ สร้าง / แก้ไข / ลบ", el("span", { class: "en i", text: "History" })),
+        historyBlock(history, (q) => "Price List ปี " + (q.payload?.year || "-") + " · " + (q.payload?.items || []).length + " พื้นที่"));
+    }
+    load(year);
     return wrap;
   }
 
+  // ----- area layouts: thumbnails per area, replace / view / remove, and many files at once (matched by file name) -----
   function panelLayouts() {
     const wrap = el("div", { class: "block" }, loading());
     const msg = el("div", { class: "msg" });
-    loadCatalog().then((c) => {
-      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
-      const current = Object.fromEntries(c.layouts.map((l) => [l.area_id, l]));
-      const sel = el("select", null, ...c.areas.map((a) => el("option", { value: a.id, text: a.name + (current[a.id] ? " (มีผังแล้ว)" : "") })));
-      const file = el("input", { type: "file", accept: "application/pdf,image/jpeg,image/png" });
-      const reason = reasonBox();
-      wrap.replaceChildren(
-        el("p", { class: "note", text: "อัปโหลดได้เฉพาะ PDF หรือรูปภาพ (JPG, PNG) ไม่เกิน 20 MB" }),
-        el("label", { text: "พื้นที่" }), sel,
-        el("label", { text: "ไฟล์ผัง" }), file,
-        el("label", { text: "เหตุผล" }), reason,
+    let c = null, tab = "general", pending = {};
+    const TABS = { general: ["ทั่วไป", ["primary", "secondary", "minor"]], vending: ["Vending", ["vending"]], production: ["กองถ่าย", ["production"]] };
+    const reason = el("input", { type: "text", value: "อัปเดตผังพื้นที่", placeholder: "เหตุผล (จำเป็น)", style: "min-width:260px" });
+
+    async function sendUpload(file, areaIds) {
+      const up = await uploadFile("layout", file, msg);
+      if (!up) return 0;
+      let ok = 0;
+      for (const id of areaIds) {
+        const r = await api("/api/admin/changes", { method: "POST", body: { kind: "layout_upload", reason: reason.value + (areaIds.length > 1 ? " · ใช้ไฟล์ร่วมกับ " + areaIds.filter((x) => x !== id).join(", ") : ""), payload: { area_id: id, path: up.path, filename: up.filename, mime: up.mime } } });
+        if (r.ok) ok++; else say(msg, false, id + ": " + errText(r));
+      }
+      return ok;
+    }
+
+    // bulk: name files by area id (sqa-a.pdf) or several ids joined by + (sqa-a+sqa-b.pdf)
+    const bulkIn = el("input", { type: "file", multiple: "multiple", accept: "application/pdf,image/jpeg,image/png", style: "display:none" });
+    const bulkBox = el("div");
+    bulkIn.addEventListener("change", () => {
+      const files = [...bulkIn.files]; bulkIn.value = "";
+      const ids = new Set(c.areas.map((a) => a.id));
+      const plan = files.map((f) => ({ file: f, ids: f.name.replace(/\.[^.]+$/, "").toLowerCase().split("+").map((x) => x.trim()).filter((x) => ids.has(x)) }));
+      const rowsN = plan.map((p) => {
+        const sel = el("select", { multiple: "multiple", size: "1", class: "cell", style: "min-width:220px" }, ...c.areas.map((a) => el("option", { value: a.id, text: a.name + " (" + a.id + ")", selected: p.ids.includes(a.id) ? "selected" : null })));
+        sel.addEventListener("change", () => { p.ids = [...sel.selectedOptions].map((o) => o.value); });
+        return el("tr", null, el("td", { text: p.file.name }), el("td", null, p.ids.length ? el("span", { class: "tag ok-tag", text: "จับคู่ " + p.ids.length + " พื้นที่" }) : el("span", { class: "tag bad-tag", text: "ไม่พบรหัสพื้นที่ เลือกเอง" })), el("td", null, sel));
+      });
+      bulkBox.replaceChildren(
+        el("table", { class: "grid" }, el("thead", null, el("tr", null, el("th", { text: "ไฟล์" }), el("th", { text: "การจับคู่" }), el("th", { text: "พื้นที่ (แก้ได้)" }))), el("tbody", null, ...rowsN)),
         el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: async () => {
-          const f = file.files[0];
-          if (!f) return say(msg, false, "กรุณาเลือกไฟล์");
-          const up = await uploadFile("layout", f, msg);
-          if (!up) return;
-          await submitChange({ kind: "layout_upload", reason: reason.value, payload: { area_id: sel.value, path: up.path, filename: up.filename, mime: up.mime } }, msg);
-        } }, "ส่งคำขอเปลี่ยนผัง")), msg,
-        el("h3", { text: "ผังที่ใช้อยู่", style: "margin-top:20px" }),
-        el("table", null, el("thead", null, el("tr", null, el("th", { text: "พื้นที่" }), el("th", { text: "ไฟล์" }), el("th", { text: "อัปเดตล่าสุด" }))),
-          el("tbody", null, ...c.areas.filter((a) => current[a.id]).map((a) => el("tr", null,
-            el("td", { text: a.name }), el("td", { text: current[a.id].filename }), el("td", { text: fmt(current[a.id].updated_at) }))))));
+          let n = 0; for (const p of plan) if (p.ids.length) n += await sendUpload(p.file, p.ids);
+          say(msg, n > 0, n ? "ส่งคำขอเปลี่ยนผังแล้ว " + n + " พื้นที่ รอ Manager Admin อนุมัติ" : "ไม่มีไฟล์ที่จับคู่พื้นที่ได้");
+          bulkBox.replaceChildren(); load();
+        } }, "ส่งคำขอ (" + plan.filter((p) => p.ids.length).length + " ไฟล์)"), toolbarBtn("ยกเลิก", () => bulkBox.replaceChildren())));
     });
+
+    function draw() {
+      const byArea = Object.fromEntries((c.layouts || []).map((l) => [l.area_id, l]));
+      const sameFile = {};
+      for (const l of c.layouts || []) (sameFile[l.filename] ||= []).push(l.area_id);
+      const nameOf = Object.fromEntries(c.areas.map((a) => [a.id, a.name]));
+      const tabBtns = Object.entries(TABS).map(([k, [label, cats]]) => {
+        const list = c.areas.filter((a) => cats.includes(a.category));
+        return el("button", { type: "button", class: "subtab", "aria-pressed": String(tab === k), onclick: () => { tab = k; draw(); } },
+          label + " " + list.filter((a) => byArea[a.id]).length + "/" + list.length);
+      });
+      const list = c.areas.filter((a) => TABS[tab][1].includes(a.category));
+      const body = list.map((a) => {
+        const l = byArea[a.id];
+        const shared = l ? (sameFile[l.filename] || []).filter((x) => x !== a.id) : [];
+        const repl = el("input", { type: "file", accept: "application/pdf,image/jpeg,image/png", style: "display:none" });
+        repl.addEventListener("change", async () => { const f = repl.files[0]; repl.value = ""; if (!f) return; const n = await sendUpload(f, [a.id]); if (n) { say(msg, true, "ส่งคำขอเปลี่ยนผัง " + a.name + " แล้ว รอ Manager Admin อนุมัติ"); load(); } });
+        return el("tr", null,
+          el("td", null, el("b", { text: a.name }), el("div", { class: "mono", text: a.id })),
+          el("td", null, layoutThumb(l)),
+          el("td", null, l ? el("span", { class: "tag ok-tag", text: "มีแล้ว / Uploaded" }) : el("span", { class: "tag bad-tag", text: "ยังไม่มีผัง" }),
+            pending[a.id] ? el("span", { class: "tag pending-tag", text: pending[a.id] }) : "",
+            l ? el("div", { class: "muted", text: l.filename + " · " + fmt(l.updated_at) }) : "",
+            shared.length ? el("div", { class: "info", text: "ใช้ร่วมกับ " + shared.map((x) => nameOf[x] || x).join(", ") }) : ""),
+          el("td", null, el("div", { class: "row tight" },
+            el("label", { class: "ghost fbtn" }, l ? "เลือกไฟล์แทนที่" : "เลือกไฟล์", repl),
+            l && l.url ? el("a", { class: "fopen", href: l.url, target: "_blank", rel: "noopener", text: "ดู / View" }) : "",
+            l ? el("button", { class: "ghost xs danger", type: "button", onclick: async () => {
+              if (!confirm("ส่งคำขอลบผังของ " + a.name + " ใช่หรือไม่?")) return;
+              const r = await submitChange({ kind: "layout_upload", reason: reason.value || "ลบผัง", payload: { area_id: a.id, remove: true } }, msg);
+              if (r.ok) load();
+            } }, "ลบ / Remove") : "")));
+      });
+      wrap.replaceChildren(
+        el("div", { class: "card2" }, el("h3", { class: "sec-h" }, "อัปโหลดผังหลายพื้นที่พร้อมกัน", el("span", { class: "en i", text: "Upload many layouts at once" })),
+          el("p", { class: "note", text: "ตั้งชื่อไฟล์เป็นรหัสพื้นที่ เช่น sqa-a.pdf ระบบจับคู่ให้อัตโนมัติ · ไฟล์เดียวใช้หลายพื้นที่ได้ เช่น sqa-a+sqa-b.pdf · แก้การจับคู่ได้ก่อนส่ง · PDF, JPG, PNG ไม่เกิน 20 MB ต่อไฟล์" }),
+          el("div", { class: "row" }, el("label", { class: "primary fbtn" }, "เลือกหลายไฟล์ · Choose files", bulkIn), el("span", { class: "muted", text: "เหตุผล" }), reason),
+          bulkBox),
+        msg,
+        el("div", { class: "subtabs" }, ...tabBtns),
+        el("div", { class: "tscroll" }, el("table", { class: "grid" },
+          el("thead", null, el("tr", null, el("th", null, "พื้นที่", el("span", { class: "en", text: "Area" })), el("th", null, "ภาพผัง", el("span", { class: "en", text: "Preview" })),
+            el("th", null, "สถานะ / ไฟล์", el("span", { class: "en", text: "Layout" })), el("th", null, "จัดการ", el("span", { class: "en", text: "Actions" })))),
+          el("tbody", null, ...body))),
+        el("p", { class: "note", text: "ทุกการอัปโหลด/ลบเป็นคำขอที่ Manager Admin ต้องอนุมัติก่อนมีผล · ลูกค้าเห็นภาพผังในหน้ายื่นคำขอจอง" }));
+    }
+    async function load() {
+      const [cat, mine] = await Promise.all([loadCatalog(), myRequests("layout_upload")]);
+      if (!cat) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      c = cat; pending = {};
+      for (const q of mine) if (q.status === "pending") pending[q.payload?.area_id] = q.payload?.remove ? "รออนุมัติลบ" : "รออนุมัติไฟล์ใหม่";
+      draw();
+    }
+    load();
     return wrap;
   }
 
+  // ----- revenue codes: editable table, one request per changed row -----
   function panelCodes() {
     const wrap = el("div", { class: "block" }, loading());
     const msg = el("div", { class: "msg" });
-    const dmsg = el("div", { class: "msg" });
-    loadCatalog().then(async (c) => {
-      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
-      const waitingCodes = Object.fromEntries((await myPending()).filter((q) => q.kind === "revenue_code").map((q) => [q.payload?.key, q.payload]));
-      const codeRows = c.revenueCodes.map((rc) => {
-        const w = waitingCodes[rc.key];
-        const code = lockStyle(el("input", { type: "text", value: w ? w.code : rc.code, style: "width:90px" }), !!w);
-        const name = lockStyle(el("input", { type: "text", value: w ? w.name : rc.name, style: "width:220px" }), !!w);
-        const pc = lockStyle(el("input", { type: "text", value: w ? w.pc : rc.pc, style: "width:110px" }), !!w);
-        const reason = el("input", { type: "text", placeholder: "เหตุผล", style: "width:160px" });
-        return el("tr", null, el("td", { text: rc.key }), el("td", null, code), el("td", null, name), el("td", null, pc), el("td", null, reason),
-          el("td", null, el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "revenue_code",
-            reason: reason.value, payload: { key: rc.key, code: code.value, name: name.value, pc: pc.value, description: rc.description || "" } }, msg) }, "ขอแก้ไข")));
-      });
-      const dName = el("input", { type: "text", placeholder: "ชื่อส่วนลด" });
-      const dType = el("select", null, el("option", { value: "percent", text: "เปอร์เซ็นต์" }), el("option", { value: "amount", text: "จำนวนเงิน" }));
-      const dValue = el("input", { type: "number", min: "0", value: "10", style: "width:100px" });
-      const dScope = el("select", null, el("option", { value: "all", text: "ทุกหมวด" }), el("option", { value: "category", text: "เฉพาะหมวด" }));
-      const dCat = el("select", null, ...["primary", "secondary", "minor"].map((v) => el("option", { value: v, text: v })));
-      const dReason = reasonBox();
+    const ITEM = { deposit: ["เงินประกันค่าความเสียหาย", "Damage deposit"], fee: ["รายได้ค่าบริการ", "Service fee"], elec_flat: ["รายได้ค่าไฟฟ้า: กรณีเหมาจ่าย", "Electricity: flat rate"], elec_meter: ["รายได้ค่าไฟฟ้า: เรียกเก็บตามมิเตอร์", "Electricity: metered"] };
+    let rows = [], waiting = {}, history = [];
+    function draw() {
+      const reason = el("input", { type: "text", placeholder: "เหตุผลของการเผยแพร่ (จำเป็น)", style: "min-width:260px;flex:1" });
+      const body = rows.map((r, i) => el("tr", null, el("td", { class: "muted", text: String(i + 1) }),
+        el("td", null, (ITEM[r.key] || [r.key])[0], el("span", { class: "en", text: (ITEM[r.key] || ["", r.key])[1] })),
+        el("td", null, r.in.code), el("td", null, r.in.name), el("td", null, r.in.pc), el("td", null, r.in.description),
+        el("td", null, waiting[r.key] ? el("span", { class: "tag pending-tag", text: "รออนุมัติ" }) : "")));
+      const sample = rows.find((r) => r.key === "fee");
       wrap.replaceChildren(
-        el("h3", { text: "รหัสรายได้" }),
-        el("div", { style: "overflow-x:auto" }, el("table", null,
-          el("thead", null, el("tr", null, ...["รายการ", "รหัส", "ชื่อ", "Profit Center", "เหตุผล", ""].map((h) => el("th", { text: h })))),
-          el("tbody", null, ...codeRows))),
+        el("p", { class: "note", text: "ใช้เป็น SERVICE_CODE / ชื่อรายการ (SERVICE_NAME) / Profit Center ในไฟล์ใบแจ้งหนี้ที่ส่งออก · ตัวแทนที่ใช้ได้: {area} ชื่อพื้นที่, {date} วันจัดงาน, {event} ชื่องาน, {meter} เลขมิเตอร์ก่อน–สิ้นสุด" }),
+        el("div", { class: "row" },
+          toolbarBtn("ดาวน์โหลด Excel (CSV)", () => downloadCsv("revenue-codes.csv", ["key", "code", "name", "profitcenter", "description"], rows.map((r) => [r.key, r.in.code.value, r.in.name.value, r.in.pc.value, r.in.description.value]))),
+          fileButton("นำเข้า Excel / CSV", ".csv,.xlsx,.xls", async (f) => {
+            try { const data = await readTable(f); let n = 0;
+              for (const d of data) { const r = rows.find((x) => x.key === String(d.key || "").trim()); if (!r || waiting[r.key]) continue;
+                if (d.code) r.in.code.value = d.code; if (d.name) r.in.name.value = d.name; if (d.profitcenter || d.pc) r.in.pc.value = d.profitcenter || d.pc; if (d.description !== undefined) r.in.description.value = d.description; n++; }
+              say(msg, true, "นำเข้าแล้ว " + n + " แถว (ยังไม่เผยแพร่)");
+            } catch (e) { say(msg, false, "อ่านไฟล์ไม่สำเร็จ ใช้ไฟล์ CSV ที่ดาวน์โหลดจากหน้านี้เป็นแม่แบบ"); }
+          }),
+          toolbarBtn("ทิ้งร่าง", () => load())),
+        el("div", { class: "tscroll" }, el("table", { class: "grid" },
+          el("thead", null, el("tr", null, el("th", { text: "#" }), el("th", null, "รายการ", el("span", { class: "en", text: "Item" })), el("th", { text: "Code Space" }),
+            el("th", null, "ชื่อรายได้ (ออกใน Text ใบแจ้งหนี้)", el("span", { class: "en", text: "Invoice text" })), el("th", { text: "Profit Center" }),
+            el("th", null, "รายละเอียด", el("span", { class: "en", text: "Description" })), el("th"))),
+          el("tbody", null, ...body))),
+        sample ? el("p", { class: "note", text: "ตัวอย่างในใบแจ้งหนี้: " + sample.in.code.value + " · " + sample.in.name.value.replace("{area}", "Amphitheatre").replace("{date}", "18–19 Dec 2026").replace("{event}", "งาน อ้วนแฟร์") + " · " + sample.in.pc.value }) : "",
+        el("div", { class: "row" }, reason, el("button", { class: "primary", type: "button", onclick: async () => {
+          const changed = rows.filter((r) => !waiting[r.key] && ["code", "name", "pc", "description"].some((k) => String(r.in[k].value) !== String(r.orig[k] ?? "")));
+          if (!changed.length) return say(msg, false, "ยังไม่มีการแก้ไข");
+          let ok = 0;
+          for (const r of changed) {
+            const res = await api("/api/admin/changes", { method: "POST", body: { kind: "revenue_code", reason: reason.value, payload: { key: r.key, code: r.in.code.value, name: r.in.name.value, pc: r.in.pc.value, description: r.in.description.value } } });
+            if (res.ok) ok++; else return say(msg, false, (ITEM[r.key] || [r.key])[0] + ": " + errText(res));
+          }
+          say(msg, true, "ส่งคำขอแล้ว " + ok + " รายการ รอ Manager Admin อนุมัติ"); load();
+        } }, "เผยแพร่ (ส่งคำขอ)")),
         msg,
-        el("h3", { text: "ส่วนลด", style: "margin-top:24px" }),
-        el("p", { class: "note", text: "ฝ่ายการตลาดเลือกส่วนลดให้แต่ละคำขอจองได้ ระบบยังไม่มีวันที่หมดอายุหรือเพดาน" }),
-        el("div", { class: "row" }, dName, dType, dValue, dScope, dCat),
-        el("label", { text: "เหตุผล" }), dReason,
-        el("div", { class: "row" }, el("button", { class: "primary", type: "button", onclick: () => submitChange({ kind: "discount", reason: dReason.value,
-          payload: { name: dName.value, type: dType.value, value: dValue.value, scope: dScope.value, category: dScope.value === "category" ? dCat.value : "", active: true } }, dmsg) }, "ส่งคำขอเพิ่มส่วนลด")),
-        dmsg,
-        el("h3", { text: "รายการส่วนลด", style: "margin-top:16px" }),
-        c.discounts.length ? el("table", null,
-          el("thead", null, el("tr", null, ...["ชื่อ", "ประเภท", "ค่า", "ขอบเขต", "สถานะ", ""].map((h) => el("th", { text: h })))),
-          el("tbody", null, ...c.discounts.map((d) => el("tr", null, el("td", { text: d.name }),
-            el("td", { text: d.type === "percent" ? "%" : "บาท" }), el("td", { text: String(d.value) }),
-            el("td", { text: d.scope === "all" ? "ทุกหมวด" : d.category }), el("td", { text: d.active ? "ใช้งาน" : "ปิด" }),
-            el("td", null, el("button", { class: "ghost", type: "button", onclick: () => submitChange({ kind: "discount", reason: "เปลี่ยนสถานะส่วนลด",
-              payload: { id: d.id, name: d.name, type: d.type, value: d.value, scope: d.scope, category: d.category || "", active: !d.active } }, dmsg) }, d.active ? "ขอปิด" : "ขอเปิด")))))) : el("p", { class: "note", text: "ยังไม่มีส่วนลด" }));
-    });
+        el("h3", { class: "sec-h" }, "ประวัติ", el("span", { class: "en i", text: "History" })),
+        historyBlock(history, (q) => "รหัส " + (q.payload?.code || "-") + " (" + (q.payload?.key || "") + ")"));
+    }
+    async function load() {
+      const [c, mine] = await Promise.all([loadCatalog(), myRequests("revenue_code")]);
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      history = mine; waiting = {};
+      for (const q of mine) if (q.status === "pending") waiting[q.payload?.key] = q.payload;
+      rows = c.revenueCodes.map((rc) => {
+        const w = waiting[rc.key] || rc;
+        const r = { key: rc.key, orig: rc, in: { code: cellIn(w.code, "text", 80), name: cellIn(w.name, "text", 300), pc: cellIn(w.pc, "text", 100), description: cellIn(w.description || "", "text", 220) } };
+        if (waiting[rc.key]) Object.values(r.in).forEach((x) => { x.disabled = true; });
+        return r;
+      });
+      draw();
+    }
+    load();
+    return wrap;
+  }
+
+  // ----- discounts: editable table (add rows, untick "active" to retire), one request per new/changed row -----
+  function panelDiscounts() {
+    const wrap = el("div", { class: "block" }, loading());
+    const msg = el("div", { class: "msg" });
+    const SCOPES = ["all", "primary", "secondary", "minor", "vending", "production"];
+    const SCOPE_TH = { all: "ทุกหมวด / All categories", ...CAT_TH };
+    let rows = [], history = [], waitingIds = new Set();
+    function makeRow(d) {
+      const active = el("input", { type: "checkbox" }); active.checked = d.active !== false;
+      const r = { d, in: {
+        name: cellIn(d.name || "", "text", 170),
+        type: el("select", { class: "cell" }, el("option", { value: "percent", text: "% (เปอร์เซ็นต์)", selected: d.type !== "amount" ? "selected" : null }), el("option", { value: "amount", text: "บาท (จำนวนเงิน)", selected: d.type === "amount" ? "selected" : null })),
+        value: cellIn(d.value ?? "", "number", 80),
+        scope: el("select", { class: "cell" }, ...SCOPES.map((s2) => el("option", { value: s2, text: SCOPE_TH[s2], selected: (d.scope === "all" ? "all" : d.category) === s2 ? "selected" : null }))),
+        active, note: cellIn(d.note || "", "text", 200) } };
+      if (d.id && waitingIds.has(d.id)) Object.values(r.in).forEach((x) => { x.disabled = true; });
+      return r;
+    }
+    const payloadOf = (r) => { const sc = r.in.scope.value; return { ...(r.d.id ? { id: r.d.id } : {}), name: r.in.name.value.trim(), type: r.in.type.value, value: r.in.value.value, scope: sc === "all" ? "all" : "category", category: sc === "all" ? "" : sc, active: r.in.active.checked, note: r.in.note.value }; };
+    const changed = (r) => { if (!r.d.id) return true; const p = payloadOf(r), d = r.d;
+      return p.name !== d.name || p.type !== d.type || Number(p.value) !== Number(d.value) || p.scope !== d.scope || (p.category || "") !== (d.category || "") || p.active !== d.active || (p.note || "") !== (d.note || ""); };
+    function draw() {
+      const reason = el("input", { type: "text", placeholder: "เหตุผลของการเผยแพร่ (จำเป็น)", style: "min-width:260px;flex:1" });
+      const dirty = rows.some((r) => !(r.d.id && waitingIds.has(r.d.id)) && changed(r));
+      const body = rows.map((r, i) => el("tr", { class: r.in.active.checked ? "" : "rm-row" }, el("td", { class: "muted", text: String(i + 1) }),
+        el("td", null, r.in.name), el("td", null, r.in.type), el("td", null, r.in.value), el("td", null, r.in.scope),
+        el("td", { style: "text-align:center" }, r.in.active), el("td", null, r.in.note),
+        el("td", null, r.d.id ? (waitingIds.has(r.d.id) ? el("span", { class: "tag pending-tag", text: "รออนุมัติ" }) : el("span", { class: "muted", text: "เอาติ๊กออกเพื่อยกเลิก" }))
+          : el("button", { class: "ghost xs danger", type: "button", onclick: () => { rows = rows.filter((x) => x !== r); draw(); } }, "ลบแถว"))));
+      wrap.replaceChildren(
+        el("div", { class: "row" }, el("span", { class: "tag " + (dirty ? "pending-tag" : "ok-tag"), text: dirty ? "มีการแก้ไขที่ยังไม่เผยแพร่ / Unpublished changes" : "ตรงกับที่เผยแพร่แล้ว" })),
+        el("p", { class: "note", text: "ฝ่ายการตลาดเลือกส่วนลดตอนตรวจคำขอ ระบบคำนวณจาก Price List (ลดเป็น % หรือจำนวนเงินต่อหน่วย วัน/สัปดาห์/เดือน)" }),
+        el("div", { class: "row" },
+          toolbarBtn("+ เพิ่มส่วนลด / Add discount", () => { rows.push(makeRow({ type: "percent", scope: "all", active: true })); draw(); }),
+          toolbarBtn("ดาวน์โหลด Excel (CSV)", () => downloadCsv("discounts.csv", ["name", "type", "value", "scope", "active", "note"], rows.map((r) => [r.in.name.value, r.in.type.value, r.in.value.value, r.in.scope.value, r.in.active.checked ? "true" : "false", r.in.note.value]))),
+          fileButton("นำเข้า Excel / CSV", ".csv,.xlsx,.xls", async (f) => {
+            try { const data = await readTable(f); let upd = 0, add = 0;
+              for (const d of data) { const name = String(d.name || "").trim(); if (!name) continue;
+                let r = rows.find((x) => x.in.name.value.trim() === name);
+                if (!r) { r = makeRow({ name, type: "percent", scope: "all", active: true }); rows.push(r); add++; } else upd++;
+                if (["percent", "amount"].includes(d.type)) r.in.type.value = d.type;
+                if (d.value !== undefined && d.value !== "") r.in.value.value = Number(String(d.value).replace(/,/g, ""));
+                if (SCOPES.includes(d.scope)) r.in.scope.value = d.scope;
+                if (d.active !== undefined && d.active !== "") r.in.active.checked = !/^(false|0|no|ไม่)$/i.test(String(d.active));
+                if (d.note !== undefined) r.in.note.value = d.note; }
+              draw(); say(msg, true, "นำเข้าแล้ว: แก้ไข " + upd + " แถว · เพิ่ม " + add + " แถว (ยังไม่เผยแพร่)");
+            } catch (e) { say(msg, false, "อ่านไฟล์ไม่สำเร็จ ใช้ไฟล์ CSV ที่ดาวน์โหลดจากหน้านี้เป็นแม่แบบ"); }
+          }),
+          toolbarBtn("ทิ้งร่าง / Discard draft", () => load())),
+        el("div", { class: "tscroll" }, el("table", { class: "grid" },
+          el("thead", null, el("tr", null, el("th", { text: "#" }), el("th", null, "ชื่อส่วนลด", el("span", { class: "en", text: "Name" })), el("th", null, "ประเภท", el("span", { class: "en", text: "Type" })),
+            el("th", null, "ค่า", el("span", { class: "en", text: "Value" })), el("th", null, "ใช้กับหมวด", el("span", { class: "en", text: "Scope" })),
+            el("th", null, "ใช้งาน", el("span", { class: "en", text: "Active" })), el("th", null, "หมายเหตุ", el("span", { class: "en", text: "Note" })), el("th"))),
+          el("tbody", null, ...body))),
+        el("p", { class: "note", text: "ยกเลิกส่วนลด = เอาติ๊ก \"ใช้งาน\" ออก (ประวัติยังอยู่) · คำขอที่ใช้ส่วนลดไปแล้วคงราคาเดิม" }),
+        el("div", { class: "row" }, reason, el("button", { class: "primary", type: "button", onclick: async () => {
+          const list = rows.filter((r) => !(r.d.id && waitingIds.has(r.d.id)) && changed(r));
+          if (!list.length) return say(msg, false, "ยังไม่มีการแก้ไข");
+          let ok = 0;
+          for (const r of list) {
+            const res = await api("/api/admin/changes", { method: "POST", body: { kind: "discount", reason: reason.value, payload: payloadOf(r) } });
+            if (res.ok) ok++; else return say(msg, false, (r.in.name.value || "แถวใหม่") + ": " + errText(res));
+          }
+          say(msg, true, "ส่งคำขอแล้ว " + ok + " รายการ รอ Manager Admin อนุมัติ"); load();
+        } }, "เผยแพร่ / Publish")),
+        msg,
+        el("h3", { class: "sec-h" }, "ประวัติ", el("span", { class: "en i", text: "History" })),
+        historyBlock(history, (q) => (q.payload?.id ? "แก้ไข" : "สร้าง") + " · " + (q.payload?.name || "-") + (q.payload?.active === false ? " (ปิดใช้งาน)" : "")));
+      rows.forEach((r) => Object.values(r.in).forEach((x) => { x.oninput = x.onchange = () => { const t = wrap.querySelector(".tag"); const d = rows.some((y) => !(y.d.id && waitingIds.has(y.d.id)) && changed(y)); t.className = "tag " + (d ? "pending-tag" : "ok-tag"); t.textContent = d ? "มีการแก้ไขที่ยังไม่เผยแพร่ / Unpublished changes" : "ตรงกับที่เผยแพร่แล้ว"; }; }));
+    }
+    async function load() {
+      const [c, mine] = await Promise.all([loadCatalog(), myRequests("discount")]);
+      if (!c) return wrap.replaceChildren(el("p", { class: "msg bad", text: "โหลดข้อมูลไม่สำเร็จ" }));
+      history = mine;
+      waitingIds = new Set(mine.filter((q) => q.status === "pending" && q.payload?.id).map((q) => q.payload.id));
+      rows = c.discounts.map(makeRow);
+      draw();
+    }
+    load();
     return wrap;
   }
 
@@ -1012,7 +1417,7 @@
 
   function panelMembers() {
     const body = el("div", null);
-    const bReview = el("button", { type: "button", class: "subtab", "aria-pressed": "false", onclick: () => show("review") }, "รอตรวจ");
+    const bReview = el("button", { type: "button", class: "subtab", "aria-pressed": "false", onclick: () => show("review") }, "ใบสมัคร");
     const bHist = el("button", { type: "button", class: "subtab", "aria-pressed": "false", onclick: () => show("history") }, "ประวัติสมาชิก");
     function show(key) {
       bReview.setAttribute("aria-pressed", String(key === "review"));
@@ -1055,36 +1460,11 @@
   }
 
   function panelReview() {
-    const wrap = el("div", { class: "block" }, loading());
-    const msg = el("div", { class: "msg" });
-    async function load() {
-      const r = await api("/api/reviewer/bookings");
-      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }), msg);
-      const items = r.data.bookings.map((b) => {
-        const note = el("input", { type: "text", placeholder: "หมายเหตุภายใน (ส่งกลับการตลาดต้องระบุ สมาชิกไม่เห็น)" });
-        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
-        const mk = b.marketing;
-        return el("div", { class: "req" },
-          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รอผู้ตรวจสอบ" })),
-          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
-          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
-          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
-          mk ? el("p", { class: "note", text: "การตลาดส่งต่อโดย " + (mk.actor_name || "-") + " เมื่อ " + fmt(mk.decided_at) + (mk.comment ? " · หมายเหตุ: " + mk.comment : "") }) : "",
-          el("div", { class: "row" },
-            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "forward", note.value) }, "ส่งต่อผู้บริหาร"),
-            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "return", note.value) }, "ส่งกลับการตลาด"),
-            note));
-      });
-      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอรอการตรวจ" })]));
-    }
-    async function decide(id, action, note) {
-      const r = await api("/api/reviewer/bookings/decide", { method: "POST", body: { id, action, note } });
-      if (!r.ok) return say(msg, false, errText(r));
-      say(msg, true, action === "forward" ? "ส่งต่อผู้บริหารแล้ว" : "ส่งกลับการตลาดแล้ว");
-      load();
-    }
-    load();
-    return wrap;
+    return queuePanel({ url: "/api/reviewer/bookings", decideUrl: "/api/reviewer/bookings/decide", tag: "รอผู้ตรวจสอบ",
+      notePlaceholder: "หมายเหตุภายใน (ส่งกลับการตลาดต้องระบุ สมาชิกไม่เห็น)", empty: "ไม่มีคำขอรอการตรวจ",
+      lines: (b) => b.marketing ? ["การตลาดส่งต่อโดย " + (b.marketing.actor_name || "-") + " เมื่อ " + fmt(b.marketing.decided_at) + (b.marketing.comment ? " · หมายเหตุ: " + b.marketing.comment : "")] : [],
+      actions: [["forward", "ส่งต่อผู้บริหาร", "primary"], ["return", "ส่งกลับการตลาด", "ghost"]],
+      done: { forward: "ส่งต่อผู้บริหารแล้ว", return: "ส่งกลับการตลาดแล้ว" } });
   }
 
   function panelReviewerDashboard() {
@@ -1092,49 +1472,24 @@
     api("/api/reviewer/dashboard").then((r) => {
       if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }));
       const d = r.data;
+      // every card opens the review queue
+      const card = (n, label) => el("button", { class: "kpi", type: "button", onclick: () => openPanel("review") },
+        el("div", { class: "n", text: String(n) }), el("div", { class: "l", text: label + " · ดูรายการ ›" }));
       wrap.replaceChildren(
-        el("div", { class: "kpis" },
-          el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.waiting) }), el("div", { class: "l", text: "คำขอรอการตรวจ" })),
-          el("div", { class: "kpi" }, el("div", { class: "n", text: String(d.forwardedToday) }), el("div", { class: "l", text: "ที่คุณส่งต่อใน 24 ชั่วโมง" }))));
+        el("div", { class: "kpis" }, card(d.waiting, "คำขอรอการตรวจ"), card(d.forwardedToday, "ที่คุณส่งต่อใน 24 ชั่วโมง")),
+        el("p", { class: "note", text: "กดการ์ดเพื่อเปิดรายการคำขอรอตรวจ" }));
     });
     return wrap;
   }
 
   function panelExecQueue() {
-    const wrap = el("div", { class: "block" }, loading());
-    const msg = el("div", { class: "msg" });
     const DEC = { marketing: "การตลาด", reviewer: "ผู้ตรวจสอบ" };
-    async function load() {
-      const r = await api("/api/executive/bookings");
-      if (!r.ok) return wrap.replaceChildren(el("p", { class: "msg bad", text: errText(r) }), msg);
-      const items = r.data.bookings.map((b) => {
-        const note = el("input", { type: "text", placeholder: "หมายเหตุ (จำเป็นเมื่อไม่อนุมัติ)" });
-        const plan = b.billing_mode === "day" ? b.qty + " วันทำการ (รายวัน)" : b.qty + " สัปดาห์ (รายสัปดาห์)";
-        const lines = ["marketing", "reviewer"].map((k) => {
-          const d = b.decisions[k];
-          return d ? DEC[k] + ": " + (d.actor_name || "-") + " · " + fmt(d.decided_at) + (d.comment ? " · " + d.comment : "") : null;
-        }).filter(Boolean);
-        return el("div", { class: "req" },
-          el("p", null, el("b", { text: b.event_name }), "  ", el("span", { class: "tag pending-tag", text: "รออนุมัติ" })),
-          el("p", { text: "รหัส " + b.ref_code + " · บริษัท " + (b.member ? b.member.company_name : "-") }),
-          el("p", { text: "พื้นที่ " + b.area_name + " · " + fmt(b.start_date) + " ถึง " + fmt(b.end_date) }),
-          el("p", { text: "รูปแบบ " + plan + " · ค่าบริการ " + Number(b.total_area_fee).toLocaleString("th-TH") + " บาท · เงินประกัน " + Number(b.total_deposit).toLocaleString("th-TH") + " บาท" }),
-          ...lines.map((l) => el("p", { class: "note", text: l })),
-          el("div", { class: "row" },
-            el("button", { class: "primary", type: "button", onclick: () => decide(b.id, "approve", note.value) }, "อนุมัติ"),
-            el("button", { class: "ghost", type: "button", onclick: () => decide(b.id, "reject", note.value) }, "ไม่อนุมัติ"),
-            note));
-      });
-      wrap.replaceChildren(msg, ...(items.length ? items : [el("p", { class: "note", text: "ไม่มีคำขอรออนุมัติ" })]));
-    }
-    async function decide(id, action, note) {
-      const r = await api("/api/executive/bookings/decide", { method: "POST", body: { id, action, note } });
-      if (!r.ok) return say(msg, false, errText(r));
-      say(msg, true, action === "approve" ? "อนุมัติแล้ว" : "บันทึกการไม่อนุมัติแล้ว");
-      load();
-    }
-    load();
-    return wrap;
+    return queuePanel({ url: "/api/executive/bookings", decideUrl: "/api/executive/bookings/decide", tag: "รออนุมัติ",
+      notePlaceholder: "เหตุผล (จำเป็นเมื่อไม่อนุมัติ ลูกค้าเห็นทางอีเมล)", empty: "ไม่มีคำขอรออนุมัติ",
+      lines: (b) => ["marketing", "reviewer"].map((k) => { const d = (b.decisions || {})[k];
+        return d ? DEC[k] + ": " + (d.actor_name || "-") + " · " + fmt(d.decided_at) + (d.comment ? " · " + d.comment : "") : null; }).filter(Boolean),
+      actions: [["approve", "อนุมัติ", "primary"], ["reject", "ไม่อนุมัติ", "ghost"]],
+      done: { approve: "อนุมัติแล้ว", reject: "บันทึกการไม่อนุมัติแล้ว" } });
   }
 
   function panelExecReport() {
@@ -1179,9 +1534,10 @@
   const PANELS = {
     "bookings": () => ["คำขอจองพื้นที่", "ตรวจคำขอจองของสมาชิก แล้วส่งต่อหรือส่งกลับ", panelBookings()],
     "dashboard": () => ["Dashboard", "ภาพรวมงานการตลาด", panelDashboard()],
-    "prices": () => ["Price List", "กำหนดราคาและเงินประกันรายปี", panelPrices()],
-    "layouts": () => ["ผังพื้นที่", "อัปโหลดผังของแต่ละพื้นที่", panelLayouts()],
-    "codes": () => ["รหัสรายได้และส่วนลด", "รหัสรายได้และส่วนลดที่ใช้กับคำขอจอง", panelCodes()],
+    "prices": () => ["Price List", "ราคาพื้นที่และเงินประกันรายปี (Exclude VAT)", panelPrices()],
+    "layouts": () => ["ผังพื้นที่", "ผัง (Layout) แต่ละพื้นที่ · อัปโหลดทีละพื้นที่ในตาราง หรือหลายพื้นที่พร้อมกัน", panelLayouts()],
+    "codes": () => ["รหัสรายได้", "Check List รหัสรายได้บน SPACE · Revenue codes", panelCodes()],
+    "discounts": () => ["ส่วนลด", "ส่วนลดราคา · Discounts", panelDiscounts()],
     "refdocs": () => ["เอกสารอ้างอิง", "เอกสารที่สมาชิกเรียกดูได้", panelRefDocs()],
     "review": () => ["คำขอรอตรวจ", "ตรวจคำขอที่การตลาดส่งต่อมา", panelReview()],
     "reviewer-dashboard": () => ["Dashboard", "ภาพรวมงานตรวจ", panelReviewerDashboard()],

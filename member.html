@@ -61,6 +61,20 @@
   td .cancel:hover{border-color:var(--bad)}
   .preview{margin-top:12px;border:1px solid var(--line);padding:12px 14px;font-size:14px;max-width:520px}
   .preview b{font-weight:600}
+  .ev{display:flex;align-items:center;gap:8px;max-width:640px}.ev input{flex:1}
+  .ev-pre{font-size:13px;font-weight:600;border:1px solid rgba(138,106,62,.55);color:#8A6A3E;border-radius:999px;padding:2px 10px;background:rgba(245,230,202,.6)}
+  .bk-h{font-size:14px;margin:18px 0 6px}.bk-h .muted{font-weight:400;font-size:12px}
+  .arow{display:grid;grid-template-columns:24px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(110px,1fr) 92px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .arow select,.arow input{max-width:none;margin:0}
+  .arow .q{font-size:12.5px;line-height:1.4}.arow .q .bad{color:var(--bad)}
+  .arow img{width:88px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff;display:block}
+  .arow .nolay{font-size:11.5px;color:var(--muted)}
+  .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.row2 .btn{margin-top:0}
+  .x{background:none;border:1px solid rgba(164,68,47,.5);color:var(--bad);border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;font-size:13px}
+  .rn{font-size:12.5px;margin-top:3px;color:var(--bad)}
+  @media (max-width:720px){.arow select,.arow input{width:100%;min-width:0}.arow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a a" "n s e" "n q i" "n x x"}
+   .arow>:nth-child(1){grid-area:n}.arow>:nth-child(2){grid-area:a}.arow>:nth-child(3){grid-area:s}.arow>:nth-child(4){grid-area:e}
+   .arow>:nth-child(5){grid-area:q}.arow>:nth-child(6){grid-area:i}.arow>:nth-child(7){grid-area:x;justify-self:end}}
   .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
   .dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.25;animation:dot 1.1s ease-in-out infinite}
   .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -117,25 +131,8 @@
   <!-- DOCUMENTS -->
   <section class="card" id="tab-docs">
     <h2 style="font-size:18px;margin:0 0 6px">เอกสารของคุณ</h2>
-    <p class="muted">ไฟล์ PDF หรือรูปภาพ (JPG, PNG) ขนาดไม่เกิน 10 MB ต่อไฟล์ · แต่ละประเภทแนบได้หลายไฟล์</p>
-    <table id="docTable" hidden>
-      <thead><tr><th>ประเภท</th><th>ชื่อไฟล์</th><th>วันที่อัปโหลด</th><th></th><th></th></tr></thead>
-      <tbody id="docRows"></tbody>
-    </table>
-    <p class="muted" id="docEmpty"></p>
-
-    <h3 style="font-size:16px;margin:22px 0 0">อัปโหลดไฟล์ใหม่</h3>
-    <label for="docKind">ประเภทเอกสาร</label>
-    <select id="docKind" style="max-width:320px">
-      <option value="bank_copy">สำเนาบัญชีธนาคาร</option>
-      <option value="contract_doc">เอกสารประกอบสัญญา</option>
-    </select>
-    <div class="dl-drop" style="max-width:480px">
-      <label for="docFile" style="margin-top:0">เลือกไฟล์ (เลือกได้หลายไฟล์)</label>
-      <input id="docFile" type="file" multiple accept="application/pdf,image/jpeg,image/png">
-      <ul class="dl-picked" id="docPicked" aria-label="ไฟล์ที่เลือกไว้"></ul>
-    </div>
-    <div><button class="btn" id="uploadBtn" type="button">อัปโหลด</button></div>
+    <p class="muted">แยกตามประเภทเอกสารที่ติ๊กไว้ · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แนบได้หลายไฟล์ต่อรายการ</p>
+    <div id="docArea"></div>
     <div class="msg" id="docMsg"></div>
   </section>
 
@@ -146,19 +143,21 @@
     <p class="muted" id="bookingGate"></p>
 
     <div class="card"><div id="bookingForm" hidden>
-      <h2 style="font-size:18px;margin:0 0 6px" id="formTitle">ยื่นคำขอจองพื้นที่</h2>
-      <label for="bEvent">ชื่องาน / กิจกรรม</label>
-      <input id="bEvent" type="text" maxlength="200">
-      <label for="bArea">พื้นที่</label>
-      <select id="bArea" style="max-width:420px"></select>
-      <div id="layoutBox" class="layout-box" hidden>
-        <button class="btn line" id="layoutBtn" type="button">ดูผังพื้นที่ · View layout</button>
-        <div id="layoutView"></div>
+      <h2 style="font-size:18px;margin:0 0 6px" id="formTitle">ยื่นคำขอจองพื้นที่ <span class="muted" style="font-size:13px;font-weight:400">New booking request</span></h2>
+      <label for="bEvent">ชื่องาน / กิจกรรม <span style="color:var(--bad)">*</span></label>
+      <div class="ev"><span class="ev-pre">งาน</span><input id="bEvent" type="text" maxlength="200" placeholder="เช่น KKK Pop-up"></div>
+      <h3 class="bk-h">พื้นที่และวันจัดงาน <span class="muted">Areas &amp; dates *</span></h3>
+      <div id="areaRows"></div>
+      <div class="row2"><button class="btn line" id="addArea" type="button">+ เพิ่มพื้นที่</button>
+        <span class="muted" style="font-size:13px">เลือกวันย้อนหลังไม่ได้ · กดภาพผังเพื่อขยาย</span></div>
+      <div id="layoutBig" class="layout-box" hidden></div>
+      <h3 class="bk-h">เอกสารแนบ (รูปแบบกิจกรรม) <span class="muted">Event layout / design files</span></h3>
+      <div class="dl-drop">
+        <label for="evFiles" style="margin-top:0">เลือกไฟล์ · เลือกได้หลายไฟล์ (PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์)</label>
+        <input id="evFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png">
+        <ul class="dl-picked" id="evPicked"></ul>
+        <div id="evExisting"></div>
       </div>
-      <label for="bStart">วันเริ่ม</label>
-      <input id="bStart" type="date">
-      <label for="bEnd">วันสิ้นสุด</label>
-      <input id="bEnd" type="date">
       <div class="preview" id="preview" hidden></div>
       <div><button class="btn" id="bookBtn" type="button">ส่งคำขอจอง</button>
            <button class="btn line" id="bookCancel" type="button" hidden>ยกเลิกการแก้ไข</button></div>
@@ -167,7 +166,7 @@
     <div class="card">
     <h3 style="font-size:16px;margin:0 0 8px">คำขอของฉัน</h3>
     <table id="bookTable" hidden>
-      <thead><tr><th>รหัส</th><th>กิจกรรม</th><th>พื้นที่</th><th>ช่วงวันที่</th><th>ยอดค่าบริการ</th><th>สถานะ</th><th></th></tr></thead>
+      <thead><tr><th>รหัส</th><th>ชื่องาน</th><th>พื้นที่</th><th>ช่วงวันที่</th><th>ยอดค่าบริการ</th><th>สถานะ</th><th>อัปเดตล่าสุด</th><th></th></tr></thead>
       <tbody id="bookRows"></tbody>
     </table>
     <p class="muted" id="bookEmpty"></p>
@@ -177,7 +176,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-  import { renderChecklist, readChecklist, filePicker, uploadAll, DOC_LABEL } from "/doc-upload.js";
+  import { renderChecklist, readChecklist, renderDocTable, uploadAll, DOC_LABEL, filePicker } from "/doc-upload.js";
   import { startIdleExit } from "/idle-exit.js";
 
   // ----- waiting feedback: every button shows "..." until the server answers -----
@@ -211,7 +210,7 @@
   }, true);
 
   const $ = (id) => document.getElementById(id);
-  let sb = null, token = null, member = null, areas = [], editingId = null;
+  let sb = null, token = null, member = null, areas = [];
 
   const STATUS = {
     pending_marketing: ["รอฝ่ายการตลาดตรวจเอกสาร", ""],
@@ -222,7 +221,7 @@
   };
   const BOOKING = {
     pending_marketing: "รอการตลาดตรวจ", pending_reviewer: "รอผู้ตรวจสอบ", pending_executive: "รอผู้บริหาร",
-    approved: "อนุมัติแล้ว", rejected: "ไม่อนุมัติ", returned: "ส่งกลับให้แก้ไข",
+    approved: "อนุมัติแล้ว", rejected: "ปฏิเสธคำขอ", returned: "ส่งกลับเพื่อปรับปรุงข้อมูล",
   };
   const DOC = DOC_LABEL;
   const ERR = {
@@ -235,6 +234,7 @@
     file_type_not_allowed: "อนุญาตเฉพาะ PDF, JPG หรือ PNG", file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB",
     wrong_status: "สถานะปัจจุบันไม่สามารถทำรายการนี้ได้", server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
     last_bank_copy: "ต้องมีสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์ กรุณาอัปโหลดไฟล์ที่ถูกต้องก่อน แล้วจึงยกเลิกไฟล์เดิม",
+    date_past: "เลือกวันที่ย้อนหลังไม่ได้", duplicate_area: "เลือกพื้นที่เดียวกันซ้ำในช่วงวันที่ทับกัน", too_many_areas: "เลือกได้ไม่เกิน 10 พื้นที่ต่อคำขอ",
     docs_locked: "ใบสมัครอนุมัติแล้ว ไม่สามารถยกเลิกเอกสารได้", not_found: "ไม่พบไฟล์นี้ อาจถูกยกเลิกไปแล้ว", upload_failed: "อัปโหลดไม่สำเร็จ",
   };
 
@@ -284,7 +284,9 @@
       $("rCompany").value = m.company_name || ""; $("rAddress").value = m.address || "";
       $("rPhone").value = m.phone || ""; $("rTaxId").value = m.tax_id || "";
       renderChecklist($("rChecklist"), "r_ck_", m.doc_checklist);
+      $("rChecklist").onchange = () => { checklist = readChecklist($("rChecklist")); drawDocs(); };
     }
+    checklist = m.doc_checklist || { items: {} };
     // booking tab depends on approval
     const approved = m.status === "approved";
     $("bookingGate").textContent = approved ? "" : "คำขอจองจะเปิดให้ใช้หลังใบสมัครได้รับการอนุมัติแล้ว";
@@ -301,147 +303,196 @@
     await refresh();
   };
 
-  // ----- documents tab -----
+  // ----- documents: one row per ticked checklist item (+ bank copy, other) -----
+  let checklist = { items: {} }, docs = [], canDelete = false;
   async function loadDocs() {
     const r = await api("/api/member/docs");
     if (!r.ok) return say($("docMsg"), errText(r), "bad");
-    const rows = r.data.documents || [];
-    const canDelete = r.data.canDelete === true;
-    const banks = rows.filter((d) => d.kind === "bank_copy").length;
-    rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "bank_copy" ? -1 : 1));
-    $("docTable").hidden = !rows.length;
-    $("docEmpty").textContent = rows.length ? "" : "ยังไม่มีเอกสารที่อัปโหลด";
-    $("docRows").replaceChildren(...rows.map((d) => {
-      const tr = document.createElement("tr");
-      const a = d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">เปิดไฟล์</a>' : "-";
-      tr.innerHTML = "<td>" + esc(DOC[d.kind] || d.kind) + "</td><td>" + esc(d.filename) + "</td><td>" + esc(fmtDate(d.created_at)) + "</td><td>" + a + "</td><td></td>";
-      if (canDelete) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "cancel"; b.textContent = "ยกเลิก";
-        b.setAttribute("aria-label", "ยกเลิกไฟล์ " + d.filename);
-        b.onclick = () => removeDoc(d, d.kind === "bank_copy" && banks <= 1);
-        tr.lastChild.append(b);
-      }
-      return tr;
-    }));
+    docs = r.data.documents || []; canDelete = r.data.canDelete === true;
+    drawDocs();
   }
-
-  async function removeDoc(d, lastBank) {
-    if (lastBank) return say($("docMsg"), ERR.last_bank_copy, "bad");
-    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?\nไฟล์จะถูกลบออกจากใบสมัคร")) return;
+  function drawDocs() {
+    renderDocTable({ container: $("docArea"), checklist, docs, canEdit: canDelete, onAdd: addFiles, onDelete: removeDoc,
+      onReject: (f, why) => say($("docMsg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad") });
+  }
+  async function removeDoc(d) {
+    if (!confirm("ยกเลิกไฟล์ \"" + d.filename + "\" (" + (DOC[d.kind] || d.kind) + ") ใช่หรือไม่?")) return;
     const r = await api("/api/member/docs", { method: "POST", body: { op: "delete", id: d.id } });
     if (!r.ok) return say($("docMsg"), errText(r), "bad");
     say($("docMsg"), "ยกเลิกไฟล์ " + d.filename + " แล้ว", "ok");
     loadDocs();
   }
+  async function addFiles(kind, files) {
+    const res = await uploadAll({ sb, api, items: files.map((file) => ({ file, kind })),
+      onProgress: (i, n) => say($("docMsg"), "กำลังอัปโหลดไฟล์ " + i + "/" + n) });
+    if (res.failed.length) say($("docMsg"), "อัปโหลดไม่สำเร็จ " + res.failed.length + " ไฟล์: " + res.failed.map((f) => f.name).join(", "), "bad");
+    else say($("docMsg"), "แนบ " + (DOC[kind] || kind) + " แล้ว " + res.done.length + " ไฟล์", "ok");
+    loadDocs();
+  }
 
-  const picked = filePicker($("docFile"), $("docPicked"), (f, why) => say($("docMsg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
+  // ----- bookings: one request, several areas (one booking per area, linked by group code) -----
+  const todayBkk = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const evName = (n) => /^งาน/.test(String(n || "")) ? n : "งาน " + (n || "");
+  const layoutCache = {};
+  let rowSeq = 0, editing = null;   // editing: the booking being edited (single area)
 
-  $("uploadBtn").onclick = async () => {
-    const files = picked.files();
-    if (!files.length) return say($("docMsg"), "กรุณาเลือกไฟล์", "bad");
-    const kind = $("docKind").value;
-    $("uploadBtn").disabled = true;
-    try {
-      const res = await uploadAll({ sb, api, items: files.map((file) => ({ file, kind })),
-        onProgress: (i, n) => say($("docMsg"), "กำลังอัปโหลดไฟล์ " + i + "/" + n) });
-      picked.clear();
-      if (res.failed.length) {
-        say($("docMsg"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์ · ไม่สำเร็จ " + res.failed.length + " ไฟล์: " +
-          res.failed.map((f) => f.name + " (" + (ERR[f.reason] || f.reason) + ")").join(", "), "bad");
-      } else say($("docMsg"), "อัปโหลดแล้ว " + res.done.length + " ไฟล์", "ok");
-      loadDocs();
-    } finally { $("uploadBtn").disabled = false; }
-  };
-
-  // ----- bookings tab -----
   async function loadAreas() {
     if (areas.length) return;
     const r = await api("/api/member/availability");
     if (!r.ok) return say($("msg"), errText(r), "bad");
     areas = r.data.areas || [];
-    $("bArea").replaceChildren(...areas.map((a) => {
-      const o = document.createElement("option"); o.value = a.id;
-      o.textContent = a.name + (a.floor ? " · ชั้น " + a.floor : ""); return o;
-    }));
-    showLayoutButton();
+    if (!$("areaRows").children.length) addRow();
   }
-
-  // ----- area layout (approved by Manager Admin, stored in the private "layouts" bucket) -----
-  function showLayoutButton() {
-    const a = areas.find((x) => x.id === $("bArea").value);
-    $("layoutBox").hidden = !(a && a.has_layout);
-    $("layoutView").replaceChildren();
-  }
-  $("bArea").addEventListener("change", showLayoutButton);
-  $("layoutBtn").onclick = async () => {
-    const areaId = $("bArea").value;
+  async function layoutUrl(areaId) {
+    const a = areas.find((x) => x.id === areaId);
+    if (!a || !a.has_layout) return null;
+    if (layoutCache[areaId] !== undefined) return layoutCache[areaId];
     const r = await api("/api/member/availability?layout=" + encodeURIComponent(areaId));
-    const view = $("layoutView");
-    if (!r.ok || !r.data.layout) { view.textContent = "ยังไม่มีผังของพื้นที่นี้ · No layout yet"; return; }
-    const l = r.data.layout;
-    if (l.mime === "application/pdf") {
-      const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "เปิดไฟล์ผัง (PDF) · Open layout"; view.replaceChildren(a);
-    } else {
-      const img = document.createElement("img"); img.src = l.url; img.alt = "ผังพื้นที่ " + areaId; img.loading = "lazy";
-      view.replaceChildren(img);
-    }
-  };
-
-  function bookingInput() {
-    return { eventName: $("bEvent").value, areaId: $("bArea").value, startDate: $("bStart").value, endDate: $("bEnd").value };
+    layoutCache[areaId] = r.ok ? r.data.layout : null;
+    return layoutCache[areaId];
   }
 
-  let previewTimer = null;
-  function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(updatePreview, 350); }
-  let previewSeq = 0;
-  async function updatePreview() {
-    const { areaId, startDate, endDate } = bookingInput();
-    const box = $("preview");
-    const seq = ++previewSeq;
-    if (!areaId || !startDate || !endDate || endDate < startDate) { box.hidden = true; return; }
+  function addRow(pre) {
+    const n = ++rowSeq;
+    const row = document.createElement("div"); row.className = "arow"; row.dataset.n = n;
+    const num = document.createElement("b"); num.className = "muted"; num.textContent = $("areaRows").children.length + 1;
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", "พื้นที่");
+    sel.append(...areas.map((a) => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.name + (a.floor ? " · ชั้น " + a.floor : ""); return o; }));
+    const st = document.createElement("input"); st.type = "date"; st.min = todayBkk(); st.setAttribute("aria-label", "วันเริ่ม");
+    const en = document.createElement("input"); en.type = "date"; en.min = todayBkk(); en.setAttribute("aria-label", "วันสิ้นสุด");
+    const q = document.createElement("div"); q.className = "q muted";
+    const lay = document.createElement("div");
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "x"; rm.textContent = "ลบ";
+    if (pre) { sel.value = pre.area_id; st.value = pre.start_date; en.value = pre.end_date; }
+    rm.onclick = () => { row.remove(); renumber(); summary(); };
+    sel.onchange = () => { drawLayout(row); quote(row); };
+    st.onchange = () => { if (!en.value || en.value < st.value) en.value = st.value; en.min = st.value || todayBkk(); quote(row); };
+    en.onchange = () => quote(row);
+    row.append(num, sel, st, en, q, lay, rm);
+    $("areaRows").append(row);
+    drawLayout(row); if (pre) quote(row);
+    rm.hidden = !!editing;
+    return row;
+  }
+  function renumber() { [...$("areaRows").children].forEach((r, i) => { r.firstChild.textContent = i + 1; }); }
+  function rowInput(row) { const [, sel, st, en] = row.children; return { areaId: sel.value, startDate: st.value, endDate: en.value }; }
+
+  async function drawLayout(row) {
+    const box = row.children[5], areaId = row.children[1].value;
+    const l = await layoutUrl(areaId);
+    if (row.children[1].value !== areaId) return;
+    if (!l) { box.innerHTML = '<span class="nolay">ยังไม่มีผัง</span>'; return; }
+    if (l.mime === "application/pdf") { box.innerHTML = ""; const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "ดูผัง (PDF)"; box.append(a); return; }
+    const img = document.createElement("img"); img.src = l.url; img.alt = "ผังพื้นที่"; img.loading = "lazy";
+    img.onclick = () => { const big = $("layoutBig"); big.hidden = false; big.innerHTML = ""; const im = document.createElement("img"); im.src = l.url; im.alt = "ผังพื้นที่"; big.append(im); };
+    box.replaceChildren(img);
+  }
+
+  const quotes = new Map();
+  async function quote(row) {
+    const { areaId, startDate, endDate } = rowInput(row);
+    const q = row.children[4];
+    quotes.delete(row.dataset.n);
+    if (!areaId || !startDate || !endDate || endDate < startDate) { q.textContent = ""; summary(); return; }
+    if (startDate < todayBkk()) { q.innerHTML = '<span class="bad">เลือกวันที่ย้อนหลังไม่ได้</span>'; summary(); return; }
+    const key = areaId + startDate + endDate; row.dataset.k = key;
     const r = await api("/api/member/availability?area=" + encodeURIComponent(areaId) + "&start=" + startDate + "&end=" + endDate);
-    if (seq !== previewSeq) return; // a newer change or a reset happened meanwhile
-    box.hidden = false;
-    if (!r.ok) { box.innerHTML = '<span style="color:var(--bad)">' + esc(errText(r)) + "</span>"; return; }
+    if (row.dataset.k !== key) return;
+    if (!r.ok) { q.innerHTML = '<span class="bad">' + esc(errText(r)) + "</span>"; summary(); return; }
     const parts = [];
-    parts.push(r.data.free ? "พื้นที่ว่างในช่วงนี้" : '<span style="color:var(--bad)">มีผู้จองแล้วในช่วงนี้</span>');
-    if (r.data.queued) parts.push("มีคำขอรอดำเนินการ " + r.data.queued + " รายการในช่วงเดียวกัน");
+    // "already booked" only once the executive has approved another request for these dates
+    parts.push(r.data.free ? "ว่าง" : '<span class="bad">มีผู้จองแล้วในช่วงนี้</span>');
+    if (r.data.free && r.data.queued) parts.push("มีคำขอรอดำเนินการ " + r.data.queued + " รายการ");
     if (r.data.quote) {
-      const q = r.data.quote;
-      parts.push("รูปแบบ: " + (q.plan.mode === "day" ? q.plan.qty + " วันทำการ (รายวัน)" : q.plan.qty + " สัปดาห์ (รายสัปดาห์)"));
-      parts.push("ค่าบริการพื้นที่ (ไม่รวม VAT): <b>" + baht(q.totals.areaFee) + "</b> บาท");
-      parts.push("เงินประกัน: " + baht(q.totals.deposit) + " บาท");
-    } else if (r.data.quoteError) {
-      parts.push('<span style="color:var(--bad)">' + esc(ERR[r.data.quoteError] || r.data.quoteError) + "</span>");
-    }
-    box.innerHTML = parts.join("<br>");
+      const t = r.data.quote;
+      parts.push((t.plan.mode === "day" ? t.plan.qty + " วันทำการ" : t.plan.qty + " สัปดาห์") + " · " + baht(t.totals.areaFee) + " บาท");
+      if (r.data.free) quotes.set(row.dataset.n, t);
+    } else if (r.data.quoteError) parts.push('<span class="bad">' + esc(ERR[r.data.quoteError] || r.data.quoteError) + "</span>");
+    q.innerHTML = parts.join("<br>");
+    summary();
   }
-  ["bEvent", "bArea", "bStart", "bEnd"].forEach((id) => $(id).addEventListener("input", schedulePreview));
+  function summary() {
+    const box = $("preview");
+    const list = [...quotes.values()];
+    if (!list.length) { box.hidden = true; return; }
+    const fee = list.reduce((a, t) => a + Number(t.totals.areaFee || 0), 0);
+    const dep = list.reduce((a, t) => a + Number(t.totals.deposit || 0), 0);
+    box.hidden = false;
+    box.innerHTML = "สรุป " + list.length + " พื้นที่<br>ค่าบริการพื้นที่ (ไม่รวม VAT): <b>" + baht(fee) + "</b> บาท<br>เงินประกันรวม: " + baht(dep) + " บาท";
+  }
+
+  $("addArea").onclick = () => { const r = addRow(); r.children[1].focus(); };
+  const evPicked = filePicker($("evFiles"), $("evPicked"), (f, why) => say($("msg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
+
+  async function uploadEventFiles(groupCode, files) {
+    const failed = [];
+    for (const file of files) {
+      const meta = { groupCode, filename: file.name, mime: file.type, size: file.size };
+      const u = await api("/api/member/booking-files", { method: "POST", body: { op: "upload-url", ...meta } });
+      if (!u.ok) { failed.push(file.name); continue; }
+      const { error } = await sb.storage.from("booking-files").uploadToSignedUrl(u.data.path, u.data.token, file, { contentType: file.type });
+      if (error) { failed.push(file.name); continue; }
+      const c = await api("/api/member/booking-files", { method: "POST", body: { op: "confirm", path: u.data.path, ...meta } });
+      if (!c.ok) failed.push(file.name);
+    }
+    return failed;
+  }
 
   $("bookBtn").onclick = async () => {
-    const body = bookingInput();
-    const r = editingId
-      ? await api("/api/member/bookings", { method: "PATCH", body: { id: editingId, ...body } })
-      : await api("/api/member/bookings", { method: "POST", body });
-    if (!r.ok) return say($("msg"), errText(r), "bad");
+    const eventName = $("bEvent").value.trim().replace(/^งาน\s*/, "");
+    const rows = [...$("areaRows").children];
+    if (!eventName) { say($("msg"), ERR.event_name_required, "bad"); $("bEvent").focus(); return; }
+    for (const [i, row] of rows.entries()) {
+      const v = rowInput(row);
+      if (!v.areaId || !v.startDate || !v.endDate) { say($("msg"), "กรุณาเลือกพื้นที่ วันเริ่ม และวันสิ้นสุด ให้ครบ (แถวที่ " + (i + 1) + ")", "bad"); return; }
+      if (v.startDate < todayBkk()) { say($("msg"), ERR.date_past + " (แถวที่ " + (i + 1) + ")", "bad"); return; }
+    }
+    if (!rows.length) { say($("msg"), "กรุณาเพิ่มพื้นที่อย่างน้อย 1 พื้นที่", "bad"); return; }
+    let r, groupCode;
+    if (editing) {
+      r = await api("/api/member/bookings", { method: "PATCH", body: { id: editing.id, eventName, ...rowInput(rows[0]) } });
+      groupCode = editing.group_code || editing.ref_code;
+    } else {
+      r = await api("/api/member/bookings", { method: "POST", body: { eventName, items: rows.map(rowInput) } });
+      groupCode = r.data?.groupCode;
+    }
+    if (!r.ok) return say($("msg"), errText(r) + (r.data?.row ? " (แถวที่ " + r.data.row + ")" : ""), "bad");
+    const failed = evPicked.files().length && groupCode ? await uploadEventFiles(groupCode, evPicked.files()) : [];
+    const wasEditing = !!editing;
     resetBookingForm();
-    say($("msg"), "", "");
+    say($("msg"), failed.length ? "ส่งคำขอแล้ว แต่แนบไฟล์ไม่สำเร็จ: " + failed.join(", ") : (wasEditing ? "บันทึกการแก้ไขและส่งใหม่แล้ว" : "ส่งคำขอจองแล้ว"), failed.length ? "bad" : "ok");
     loadBookings();
   };
 
   function resetBookingForm() {
-    clearTimeout(previewTimer);
-    previewSeq++;
-    editingId = null;
-    $("formTitle").textContent = "ยื่นคำขอจองพื้นที่";
-    $("bEvent").value = ""; $("bStart").value = ""; $("bEnd").value = "";
+    editing = null; quotes.clear();
+    $("formTitle").firstChild.textContent = "ยื่นคำขอจองพื้นที่ ";
+    $("bEvent").value = ""; $("areaRows").replaceChildren(); addRow();
+    $("addArea").hidden = false; $("layoutBig").hidden = true; $("evExisting").replaceChildren();
+    evPicked.clear();
     $("bookBtn").textContent = "ส่งคำขอจอง";
     $("bookCancel").hidden = true;
     $("preview").hidden = true;
   }
   $("bookCancel").onclick = resetBookingForm;
+
+  async function deleteEventFile(f) {
+    if (!confirm("ยกเลิกไฟล์ \"" + f.filename + "\" ใช่หรือไม่?")) return;
+    const r = await api("/api/member/booking-files", { method: "POST", body: { op: "delete", id: f.id } });
+    if (!r.ok) return say($("msg"), errText(r), "bad");
+    editing.files = (editing.files || []).filter((x) => x.id !== f.id); drawExisting();
+    loadBookings();
+  }
+  function drawExisting() {
+    const box = $("evExisting"); box.replaceChildren();
+    for (const f of (editing && editing.files) || []) {
+      const d = document.createElement("div"); d.className = "dl-file";
+      d.innerHTML = '<span class="dl-name"></span>'; d.firstChild.textContent = f.filename;
+      if (f.url) { const a = document.createElement("a"); a.href = f.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "เปิดไฟล์"; d.append(a); }
+      const x = document.createElement("button"); x.type = "button"; x.className = "dl-btn dl-del"; x.textContent = "ยกเลิก"; x.onclick = () => deleteEventFile(f); d.append(x);
+      box.append(d);
+    }
+  }
 
   async function loadBookings() {
     const r = await api("/api/member/bookings");
@@ -451,23 +502,28 @@
     $("bookEmpty").textContent = rows.length ? "" : "ยังไม่มีคำขอจองพื้นที่";
     $("bookRows").replaceChildren(...rows.map((b) => {
       const tr = document.createElement("tr");
-      const editable = b.status === "pending_marketing";
-      tr.innerHTML = "<td>" + esc(b.ref_code) + "</td><td>" + esc(b.event_name) + "</td><td>" + esc(b.area_id) + "</td><td>" +
+      // "waiting for review" cannot be edited; a returned request can (name, dates, area, files)
+      const editable = b.status === "returned";
+      const files = (b.files || []).length ? '<div class="muted" style="font-size:12px">แนบ ' + b.files.length + " ไฟล์</div>" : "";
+      const note = b.return_note ? '<div class="rn">' + (b.status === "rejected" ? "เหตุผล: " : "สิ่งที่ต้องแก้ไข: ") + esc(b.return_note) + "</div>" : "";
+      tr.innerHTML = "<td>" + esc(b.ref_code) + (b.group_code && b.group_code !== b.ref_code ? '<div class="muted" style="font-size:11px">คำขอ ' + esc(b.group_code) + "</div>" : "") +
+        "</td><td>" + esc(evName(b.event_name)) + files + "</td><td>" + esc(b.area_name || b.area_id) + "</td><td>" +
         esc(fmtDate(b.start_date)) + " – " + esc(fmtDate(b.end_date)) + "</td><td>" + baht(b.total_area_fee) + "</td><td>" +
-        esc(BOOKING[b.status] || b.status) + "</td><td>" + (editable ? '<button class="btn line" type="button">แก้ไข</button>' : "") + "</td>";
+        esc(BOOKING[b.status] || b.status) + note + "</td><td>" + esc(fmtDate(b.updated_at)) + "</td><td>" + (editable ? '<button class="btn line" type="button">แก้ไข</button>' : "") + "</td>";
       if (editable) tr.querySelector("button").onclick = () => startEdit(b);
       return tr;
     }));
   }
 
   function startEdit(b) {
-    editingId = b.id;
-    $("formTitle").textContent = "แก้ไขคำขอ " + b.ref_code;
-    $("bEvent").value = b.event_name; $("bArea").value = b.area_id; showLayoutButton();
-    $("bStart").value = b.start_date; $("bEnd").value = b.end_date;
-    $("bookBtn").textContent = "บันทึกการแก้ไข";
+    editing = b; quotes.clear();
+    $("formTitle").firstChild.textContent = "แก้ไขคำขอ " + b.ref_code + " ";
+    $("bEvent").value = String(b.event_name || "").replace(/^งาน\s*/, "");
+    $("areaRows").replaceChildren(); addRow(b);
+    $("addArea").hidden = true;
+    drawExisting();
+    $("bookBtn").textContent = "บันทึกการแก้ไขแล้วส่งใหม่";
     $("bookCancel").hidden = false;
-    schedulePreview();
     $("bookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
