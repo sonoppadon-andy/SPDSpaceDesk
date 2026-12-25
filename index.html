@@ -233,7 +233,7 @@
       callback: () => setGate(true),
       "expired-callback": () => setGate(false),
       "timeout-callback": () => setGate(false),
-      "error-callback": () => { setGate(false); say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า", "bad"); },
+      "error-callback": (code) => { setGate(false); say("ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า" + (code ? " (รหัส " + code + ")" : ""), "bad"); },
     });
   }
   function tokenFor(name) {

@@ -167,7 +167,13 @@
   // Turnstile (one widget on this page)
   function mountCheck() {
     if (!cfg.turnstileSiteKey) return;
-    const render = () => { if (widget === null) widget = window.turnstile.render("#cf", { sitekey: cfg.turnstileSiteKey }); };
+    const render = () => {
+      if (widget !== null) return;
+      widget = window.turnstile.render("#cf", {
+        sitekey: cfg.turnstileSiteKey,
+        "error-callback": (code) => say($("m1"), "ไม่สามารถโหลดการยืนยันความปลอดภัยได้ กรุณารีเฟรชหน้า" + (code ? " (รหัส " + code + ")" : ""), "bad"),
+      });
+    };
     if (window.turnstile) return render();
     window.spdTsReady = render;
     const s = document.createElement("script");
