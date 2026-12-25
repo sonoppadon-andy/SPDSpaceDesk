@@ -96,15 +96,15 @@
       <label for="fCompany">ชื่อบริษัท</label><input id="fCompany" type="text">
       <label for="fAddress">ที่อยู่</label><input id="fAddress" type="text">
       <label for="fPhone">โทรศัพท์</label><input id="fPhone" type="tel" inputmode="tel">
-      <label for="fTax">เลขผู้เสียภาษี 13 หลัก</label><input id="fTax" type="text" inputmode="numeric" maxlength="13">
-      <p style="margin:18px 0 0;font-size:14px;font-weight:600">เอกสารประกอบสัญญาที่จัดเตรียมได้</p>
-      <div id="fChecklist"></div>
+      <label for="fTax">เลขประจำตัวผู้เสียภาษี 13 หลัก</label><input id="fTax" type="text" inputmode="numeric" maxlength="13">
+      <p class="muted" style="margin:14px 0 0">เอกสารที่มีเครื่องหมาย <span style="color:#B3261E;font-weight:700">*</span> ในตารางด้านล่างต้องแนบให้ครบก่อนส่งกลับ</p>
+      <p class="dl-sum" id="fMissing" role="alert"></p>
       <div><button class="btn" id="resubmit" type="button">ส่งกลับเพื่อตรวจใหม่</button></div>
       <div class="msg" id="m3" role="status"></div>
     </div>
 
     <h2 style="font-size:18px;margin:24px 0 4px">เอกสารที่แนบ</h2>
-    <p class="muted" id="docHint">แนบไฟล์ตามประเภทเอกสารที่ติ๊กไว้ · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แนบได้หลายไฟล์ต่อรายการ · แนบผิดกด "ยกเลิก"</p>
+    <p class="muted" id="docHint">แนบไฟล์ตามประเภทเอกสาร · หัวข้อที่มีเครื่องหมาย * ต้องแนบ · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แนบได้หลายไฟล์ต่อรายการ · แนบผิดกด "ยกเลิก"</p>
     <div id="docArea"></div>
     <div class="msg" id="m4" role="status"></div>
 
@@ -114,7 +114,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-  import { renderChecklist, readChecklist, renderDocTable, uploadAll, DOC_LABEL } from "/doc-upload.js";
+  import { renderDocTable, uploadAll, DOC_LABEL, missingRequired } from "/doc-upload.js";
 
   const $ = (id) => document.getElementById(id);
   const KEY = "spd-applicant";
@@ -128,11 +128,11 @@
     too_many_attempts: "กรอกผิดหลายครั้ง กรุณาขอรหัสใหม่", mail_failed: "ระบบส่งรหัสไม่สำเร็จในขณะนี้ กรุณาติดต่อทีมงาน",
     maintenance: "ระบบปิดปรับปรุงชั่วคราว", not_signed_in: "หมดเวลาการตรวจสอบ กรุณาเข้าใหม่",
     wrong_status: "ไม่สามารถทำรายการนี้ได้ในสถานะปัจจุบัน", file_type_not_allowed: "อนุญาตเฉพาะ PDF, JPG หรือ PNG",
-    file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB", tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
+    file_too_large: "ไฟล์ต้องมีขนาดไม่เกิน 10 MB", tax_id_invalid: "เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง", company_name_required: "กรุณากรอกชื่อบริษัท", address_required: "กรุณากรอกที่อยู่",
     last_bank_copy: "ต้องมีสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์ กรุณาอัปโหลดไฟล์ที่ถูกต้องก่อน แล้วจึงยกเลิกไฟล์เดิม",
     docs_locked: "ใบสมัครอนุมัติแล้ว ไม่สามารถยกเลิกเอกสารได้", not_found: "ไม่พบไฟล์นี้ อาจถูกยกเลิกไปแล้ว",
-    upload_failed: "อัปโหลดไม่สำเร็จ",
+    upload_failed: "อัปโหลดไม่สำเร็จ", docs_missing: "แนบเอกสารที่มีเครื่องหมาย * ให้ครบก่อนส่งกลับ",
     server_error: "เกิดข้อผิดพลาด กรุณาลองใหม่",
   };
   const say = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text; };
@@ -215,16 +215,15 @@
     $("fix").hidden = !fix;
     checklist = m.doc_checklist || { items: {} };
     if (fix) { $("fCompany").value = m.company_name || ""; $("fAddress").value = m.address || ""; $("fPhone").value = m.phone || ""; $("fTax").value = m.tax_id || "";
-      renderChecklist($("fChecklist"), "f_ck_", m.doc_checklist);
-      // ticking an item adds its row to the document table below
-      $("fChecklist").onchange = () => { checklist = readChecklist($("fChecklist")); drawDocs(); }; }
+    }
     show(3);
     loadDocs();
   }
 
   $("resubmit").onclick = async () => {
+    if (missingRequired(docs).length) return drawMissing();
     const r = await api("/api/member/resubmit", { method: "POST", body: { companyName: $("fCompany").value, address: $("fAddress").value,
-      phone: $("fPhone").value, taxId: $("fTax").value, docChecklist: readChecklist($("fChecklist")) } });
+      phone: $("fPhone").value, taxId: $("fTax").value } });
     if (!r.ok) return say($("m3"), errOf(r), "bad");
     say($("m3"), "ส่งกลับเพื่อตรวจใหม่แล้ว", "ok");
     await loadStatus();
@@ -238,7 +237,14 @@
     docs = r.data.documents || []; canDelete = r.data.canDelete === true;
     drawDocs();
   }
+  // the three groups marked * must each have a file before the application can go back to marketing
+  function drawMissing() {
+    const miss = missingRequired(docs);
+    $("resubmit").disabled = miss.length > 0;
+    $("fMissing").textContent = miss.length ? "ยังส่งกลับไม่ได้ เอกสารที่มีเครื่องหมาย * ยังไม่ครบ: " + miss.map((x) => x.group).join(" และ ") : "";
+  }
   function drawDocs() {
+    drawMissing();
     renderDocTable({ container: $("docArea"), checklist, docs, canEdit: canDelete,
       onAdd: addFiles, onDelete: removeDoc,
       onReject: (f, why) => say($("m4"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad") });

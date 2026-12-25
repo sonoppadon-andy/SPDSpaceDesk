@@ -102,7 +102,10 @@
   <section>
     <h1><span class="nw">พื้นที่โปรโมชั่น</span><wbr><span class="nw">สำหรับจองออนไลน์</span></h1>
     <p class="hero-en">Promotional Space for Online Booking</p>
-    <img class="hero-symbol" src="/brand/symbol.webp" alt="" width="1100" height="733">
+    <div class="hero-buildings">
+      <figure class="bld bld-1"><img src="/brand/building-1.webp" alt="อาคารที่ 1" width="591" height="616"></figure>
+      <figure class="bld bld-2"><img src="/brand/building-2.webp" alt="อาคารที่ 2" width="590" height="621"></figure>
+    </div>
   </section>
 
   <section class="sheet">
@@ -138,15 +141,15 @@
       <input id="r_phone" type="tel" inputmode="tel" placeholder="0xxxxxxxxx">
       <label for="r_email">อีเมล <span class="req">*</span></label>
       <input id="r_email" type="email">
-      <label for="r_taxid">เลขผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
+      <label for="r_taxid">เลขประจำตัวผู้เสียภาษี 13 หลัก <span class="req">*</span></label>
       <input id="r_taxid" type="text" inputmode="numeric" maxlength="13">
 
       <h3 class="r-sec">เอกสารประกอบสัญญา <span style="font-weight:400;font-size:13px">Supporting documents</span></h3>
-      <p class="hint" style="margin:0">ติ๊กเอกสารที่ท่านสามารถจัดเตรียมได้ แล้วแนบไฟล์ใต้รายการนั้น (ไม่บังคับในขั้นตอนนี้)</p>
+      <p class="hint" style="margin:0">หัวข้อที่มีเครื่องหมาย <span class="req">*</span> ต้องแนบไฟล์ก่อนส่งใบสมัคร · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · เลือกผิดกด "ลบ" ท้ายชื่อไฟล์ได้</p>
       <div id="r_checklist"></div>
-      <p class="gate-hint">รองรับไฟล์ PDF, JPG, PNG ขนาดไม่เกิน 10 MB ต่อไฟล์ · เลือกผิดกด "ลบ" ท้ายชื่อไฟล์ได้ก่อนส่งใบสมัคร</p>
+      <p class="dl-sum" id="r_missing" role="alert"></p>
 
-      <button id="submit-register" class="btn" type="button">ส่งใบสมัคร</button>
+      <button id="submit-register" class="btn" type="button" aria-describedby="r_missing">ส่งใบสมัคร</button>
     </div>
 
     <p style="margin:14px 0 0;font-size:13px;color:var(--ci-muted)">สมัครแล้ว ต้องการตรวจสอบสถานะหรือแก้ไขใบสมัคร? <a href="/applicant" style="color:var(--ci-ink)">ตรวจสอบสถานะใบสมัคร</a></p>
@@ -262,7 +265,7 @@
     address_required: "กรุณากรอกที่อยู่",
     phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง",
     email_invalid: "อีเมลไม่ถูกต้อง",
-    tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
+    tax_id_invalid: "เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     already_registered: "อีเมลนี้มีใบสมัครที่กำลังดำเนินการอยู่",
     maintenance: "ระบบปิดปรับปรุงชั่วคราว กรุณากลับมาใหม่ภายหลัง",
     bank_copy_required: "กรุณาแนบสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์",
@@ -292,11 +295,19 @@
   $("resend").onclick = () => { $("step-otp").hidden = true; $("step-email").hidden = false; $("code").value = ""; say(""); };
 
   // the sign-up widget is rendered only when the form is opened (it is hidden until then)
-  $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; };
+  $("toggle-register").onclick = () => { $("register").hidden = !$("register").hidden; if (!$("register").hidden) drawMissing(true); };
 
   // ----- sign-up attachments: several files per kind, removable before sending -----
   const rejectFile = (f, why) => say(f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad");
-  const docs = checklistWithPickers($("r_checklist"), "r_ck_", rejectFile);
+  const docs = checklistWithPickers($("r_checklist"), "r_ck_", rejectFile, () => drawMissing(false));
+  // the send button stays disabled until every group marked * has a file
+  function drawMissing(force) {
+    const miss = docs.missing();
+    $("submit-register").disabled = miss.length > 0;
+    $("r_missing").textContent = miss.length && (force || docs.items().length)
+      ? "ยังส่งใบสมัครไม่ได้ เอกสารที่มีเครื่องหมาย * ยังไม่ครบ " + miss.length + " หัวข้อ: " + miss.join(" และ ") : "";
+  }
+  drawMissing(false);
 
   // uploads go through the applicant endpoint with the token returned by /register
   function applicantApi(token) {
@@ -311,6 +322,7 @@
 
   $("submit-register").onclick = () => {
     if (needsCheck("login")) return;
+    if (docs.missing().length) { docs.showMissing(); drawMissing(true); return; }
     const btn = $("submit-register");
     return withButton(btn, "กำลังส่งใบสมัคร", async () => {
       const r = await post("/api/member/register", {
@@ -334,14 +346,14 @@
       }
       resetTurnstile("login");
       ["r_company", "r_address", "r_phone", "r_email", "r_taxid"].forEach((id) => { $(id).value = ""; });
-      docs.reset();
+      docs.reset(); drawMissing(false);
 
       let text = "ส่งใบสมัครแล้ว\nรหัสอ้างอิง: " + ref + "\nแนบเอกสารแล้ว " + result.done.length + " ไฟล์\nฝ่ายการตลาดจะแจ้งผลทางอีเมล";
       if (!result.failed.length) return say(text, "ok");
       text += "\n\nอัปโหลดไม่สำเร็จ " + result.failed.length + " ไฟล์: " + result.failed.map((f) => f.name).join(", ") +
         "\nกรุณาแนบใหม่ที่หน้า \"ตรวจสอบสถานะใบสมัคร\" ด้วยรหัสอ้างอิงข้างต้น";
       say(text, "bad");
-    });
+    }).finally(() => drawMissing(false));
   };
 
   $("staff").onclick = () => withButton($("staff"), "กำลังเชื่อมต่อ", async () => {

@@ -188,6 +188,22 @@
     {
       "source": "/api/executive/dashboard",
       "destination": "/api/staff?action=executive-dashboard"
+    },
+    {
+      "source": "/api/marketing/bookings/group",
+      "destination": "/api/staff?action=marketing-group-decide"
+    },
+    {
+      "source": "/api/marketing/booking-files",
+      "destination": "/api/staff?action=marketing-booking-files"
+    },
+    {
+      "source": "/api/staff/report",
+      "destination": "/api/staff?action=staff-report"
+    },
+    {
+      "source": "/api/member/profile",
+      "destination": "/api/member?action=profile"
     }
   ]
 }

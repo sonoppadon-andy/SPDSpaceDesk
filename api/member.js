@@ -11,6 +11,7 @@ import memberBookingFiles from "../lib/handlers/member-booking-files.js";
 import applicantRequestOtp from "../lib/handlers/applicant-request-otp.js";
 import applicantVerifyOtp from "../lib/handlers/applicant-verify-otp.js";
 import applicantMe from "../lib/handlers/applicant-me.js";
+import memberProfile from "../lib/handlers/member-profile.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -26,6 +27,7 @@ const ROUTES = {
   "applicant-request-otp": applicantRequestOtp,
   "applicant-verify-otp": applicantVerifyOtp,
   "applicant-me": applicantMe,
+  profile: memberProfile,
 };
 
 export default function handler(req, res) {

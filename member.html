@@ -83,6 +83,16 @@
   [hidden]{display:none!important}
   @media (max-width:640px){main{padding:24px 20px}.row{grid-template-columns:1fr}.tabs{padding:0 12px}}
 </style>
+<style>
+  .pedit{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .pedit > span{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pedit input{max-width:260px !important}
+  .pedit .btn{padding:6px 14px;font-size:13px}
+  .evwarn{color:#B3261E;font-size:13px;margin:6px 0 0}.evwarn:empty{display:none}
+  #evBox.miss{border-color:rgba(179,38,30,.6) !important;background:rgba(179,38,30,.04) !important}
+  .paynote{margin:12px 0;padding:10px 14px;border-radius:10px;border:1px solid rgba(179,38,30,.45);background:rgba(179,38,30,.07);color:#8C1D18;font-weight:600;font-size:14px}
+  .dl-sum{font-size:13px;color:#B3261E;background:rgba(179,38,30,.06);border:1px solid rgba(179,38,30,.35);border-radius:10px;padding:8px 12px;margin:10px 0}.dl-sum:empty{display:none}
+</style>
 <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
@@ -106,13 +116,22 @@
   <section id="view-profile" hidden>
     <button class="back" id="backBooking" type="button">กลับไปคำขอจองพื้นที่</button>
     <h2 class="view-h">My Profile</h2>
-    <p class="sub" style="margin-bottom:18px">สถานะการสมัครและเอกสารของคุณ</p>
+    <p class="sub" style="margin-bottom:18px">ข้อมูลสมาชิกและสถานะการสมัคร</p>
   <!-- STATUS -->
   <section class="card" id="tab-status">
     <div class="row"><b>บริษัท</b><span id="company"></span></div>
     <div class="row"><b>รหัสอ้างอิง</b><span id="ref"></span></div>
     <div class="row"><b>สถานะ</b><span><span class="status" id="status"></span></span></div>
     <div class="row"><b>วันที่อนุมัติ</b><span id="approved"></span></div>
+    <div class="row"><b>ที่อยู่</b><span id="pAddress"></span></div>
+    <div class="row"><b>เลขประจำตัวผู้เสียภาษี 13 หลัก</b><span id="pTax"></span></div>
+    <div class="row"><b>โทรศัพท์</b><span class="pedit"><span id="pPhoneText"></span>
+      <span id="pPhoneEdit" hidden><input id="pPhone" type="tel" inputmode="tel" aria-label="โทรศัพท์"><button class="btn" id="pPhoneSave" type="button">บันทึก</button></span></span></div>
+    <div class="row"><b>อีเมล</b><span class="pedit"><span id="pEmailText"></span>
+      <span id="pEmailEdit" hidden><input id="pEmail" type="email" aria-label="อีเมลใหม่"><button class="btn" id="pEmailSave" type="button">บันทึก</button></span>
+      <span id="pEmailOtp" hidden><input id="pEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" aria-label="รหัสยืนยันอีเมลใหม่"><button class="btn" id="pEmailConfirm" type="button">ยืนยัน</button><button class="btn line" id="pEmailCancel" type="button">ยกเลิก</button></span>
+      <small class="muted" id="pEmailHint" style="display:block;margin-top:4px">เปลี่ยนอีเมลแล้ว ระบบจะส่งรหัส OTP ไปยืนยันที่อีเมลใหม่ และใช้อีเมลใหม่เข้าสู่ระบบครั้งถัดไป</small></span></div>
+    <div class="msg" id="pMsg" role="status"></div>
     <div id="reviewNote"></div>
 
     <div id="resubmit" hidden style="margin-top:18px">
@@ -121,9 +140,9 @@
       <label for="rCompany">ชื่อบริษัท</label><input id="rCompany" type="text">
       <label for="rAddress">ที่อยู่</label><input id="rAddress" type="text">
       <label for="rPhone">โทรศัพท์</label><input id="rPhone" type="tel" inputmode="tel">
-      <label for="rTaxId">เลขผู้เสียภาษี 13 หลัก</label><input id="rTaxId" type="text" inputmode="numeric" maxlength="13">
-      <p style="margin:18px 0 0;font-size:14px;font-weight:600">เอกสารประกอบสัญญาที่จัดเตรียมได้</p>
-      <div id="rChecklist"></div>
+      <label for="rTaxId">เลขประจำตัวผู้เสียภาษี 13 หลัก</label><input id="rTaxId" type="text" inputmode="numeric" maxlength="13">
+      <p class="muted" style="margin:14px 0 0">เอกสารที่มีเครื่องหมาย <span style="color:#B3261E;font-weight:700">*</span> ในตาราง "เอกสารของคุณ" ต้องแนบให้ครบก่อนส่งกลับ</p>
+      <p class="dl-sum" id="rMissing" role="alert"></p>
       <div><button class="btn" id="resubmitBtn" type="button">ส่งกลับเพื่อตรวจใหม่</button></div>
     </div>
   </section>
@@ -131,7 +150,7 @@
   <!-- DOCUMENTS -->
   <section class="card" id="tab-docs">
     <h2 style="font-size:18px;margin:0 0 6px">เอกสารของคุณ</h2>
-    <p class="muted">แยกตามประเภทเอกสารที่ติ๊กไว้ · PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แนบได้หลายไฟล์ต่อรายการ</p>
+    <p class="muted">PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์ · แต่ละประเภทแนบได้หลายไฟล์ · หัวข้อที่มีเครื่องหมาย * ต้องแนบ</p>
     <div id="docArea"></div>
     <div class="msg" id="docMsg"></div>
   </section>
@@ -151,15 +170,17 @@
       <div class="row2"><button class="btn line" id="addArea" type="button">+ เพิ่มพื้นที่</button>
         <span class="muted" style="font-size:13px">เลือกวันย้อนหลังไม่ได้ · กดภาพผังเพื่อขยาย</span></div>
       <div id="layoutBig" class="layout-box" hidden></div>
-      <h3 class="bk-h">เอกสารแนบ (รูปแบบกิจกรรม) <span class="muted">Event layout / design files</span></h3>
-      <div class="dl-drop">
-        <label for="evFiles" style="margin-top:0">เลือกไฟล์ · เลือกได้หลายไฟล์ (PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์)</label>
+      <h3 class="bk-h">เอกสารแนบ (รูปแบบกิจกรรม) <span style="color:#B3261E">*</span> <span class="muted">Event layout / design files</span></h3>
+      <div class="dl-drop" id="evBox">
+        <label for="evFiles" style="margin-top:0">ต้องแนบอย่างน้อย 1 ไฟล์ · เลือกได้หลายไฟล์ (PDF, JPG, PNG ไม่เกิน 10 MB ต่อไฟล์)</label>
         <input id="evFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png">
         <ul class="dl-picked" id="evPicked"></ul>
         <div id="evExisting"></div>
       </div>
+      <p class="evwarn" id="evWarn" role="alert"></p>
       <div class="preview" id="preview" hidden></div>
-      <div><button class="btn" id="bookBtn" type="button">ส่งคำขอจอง</button>
+      <p class="paynote" role="note">ห้ามดำเนินการชำระเงินทุกกรณี จนกว่าจะได้รับใบแจ้งหนี้</p>
+      <div><button class="btn" id="bookBtn" type="button" aria-describedby="evWarn">ส่งคำขอจอง</button>
            <button class="btn line" id="bookCancel" type="button" hidden>ยกเลิกการแก้ไข</button></div>
     </div></div>
 
@@ -176,7 +197,7 @@
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-  import { renderChecklist, readChecklist, renderDocTable, uploadAll, DOC_LABEL, filePicker } from "/doc-upload.js";
+  import { renderDocTable, uploadAll, DOC_LABEL, filePicker, missingRequired } from "/doc-upload.js";
   import { startIdleExit } from "/idle-exit.js";
 
   // ----- waiting feedback: every button shows "..." until the server answers -----
@@ -226,7 +247,7 @@
   const DOC = DOC_LABEL;
   const ERR = {
     company_name_required: "กรุณากรอกชื่อบริษัท", address_required: "กรุณากรอกที่อยู่",
-    phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง", tax_id_invalid: "เลขผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
+    phone_invalid: "เบอร์โทรศัพท์ไม่ถูกต้อง", tax_id_invalid: "เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก",
     event_name_required: "กรุณากรอกชื่องาน", date_invalid: "ช่วงวันที่ไม่ถูกต้อง",
     area_not_found: "ไม่พบพื้นที่นี้", area_taken: "พื้นที่นี้ถูกจองแล้วในช่วงวันที่เลือก",
     no_billable_days: "ช่วงวันที่นี้ไม่มีวันทำการ", price_list_not_available: "ยังไม่มี Price List ของปีนี้",
@@ -236,6 +257,9 @@
     last_bank_copy: "ต้องมีสำเนาบัญชีธนาคารอย่างน้อย 1 ไฟล์ กรุณาอัปโหลดไฟล์ที่ถูกต้องก่อน แล้วจึงยกเลิกไฟล์เดิม",
     date_past: "เลือกวันที่ย้อนหลังไม่ได้", duplicate_area: "เลือกพื้นที่เดียวกันซ้ำในช่วงวันที่ทับกัน", too_many_areas: "เลือกได้ไม่เกิน 10 พื้นที่ต่อคำขอ",
     docs_locked: "ใบสมัครอนุมัติแล้ว ไม่สามารถยกเลิกเอกสารได้", not_found: "ไม่พบไฟล์นี้ อาจถูกยกเลิกไปแล้ว", upload_failed: "อัปโหลดไม่สำเร็จ",
+    docs_missing: "แนบเอกสารที่มีเครื่องหมาย * ให้ครบก่อนส่งกลับ", email_invalid: "อีเมลไม่ถูกต้อง", email_same: "เป็นอีเมลเดิม",
+    email_taken: "อีเมลนี้ถูกใช้กับบัญชีอื่นแล้ว", otp_cooldown: "เพิ่งส่งรหัสไป กรุณารอ 1 นาทีแล้วลองใหม่", otp_incorrect: "รหัสไม่ถูกต้อง",
+    otp_expired: "รหัสหมดอายุ กรุณาขอรหัสใหม่", too_many_attempts: "กรอกผิดหลายครั้ง กรุณาขอรหัสใหม่", mail_failed: "ระบบส่งอีเมลไม่สำเร็จในขณะนี้", invalid_input: "กรุณากรอกรหัส 6 หลัก",
   };
 
   function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -276,6 +300,14 @@
     const [label, cls] = STATUS[m.status] || [m.status, ""];
     const st = $("status"); st.textContent = label; st.className = "status " + cls;
     $("approved").textContent = fmtDate(m.approved_at);
+    $("pAddress").textContent = m.address || "-";
+    $("pTax").textContent = m.tax_id || "-";
+    $("pPhoneText").textContent = m.phone || "-"; $("pEmailText").textContent = m.email || "-";
+    // approved members edit their phone and e-mail here (while under review, the resubmit form below is used)
+    const canEdit = m.status === "approved";
+    $("pPhoneEdit").hidden = !canEdit; $("pEmailEdit").hidden = !canEdit; $("pEmailOtp").hidden = true; $("pEmailHint").hidden = !canEdit;
+    $("pPhoneText").hidden = canEdit; $("pEmailText").hidden = canEdit;
+    if (canEdit) { $("pPhone").value = m.phone || ""; $("pEmail").value = m.email || ""; }
     $("reviewNote").innerHTML = m.review_note ? '<div class="note"><b>หมายเหตุจากฝ่ายการตลาด:</b> ' + esc(m.review_note) + '</div>' : "";
 
     const needsFix = m.status === "needs_fix";
@@ -283,8 +315,7 @@
     if (needsFix) {
       $("rCompany").value = m.company_name || ""; $("rAddress").value = m.address || "";
       $("rPhone").value = m.phone || ""; $("rTaxId").value = m.tax_id || "";
-      renderChecklist($("rChecklist"), "r_ck_", m.doc_checklist);
-      $("rChecklist").onchange = () => { checklist = readChecklist($("rChecklist")); drawDocs(); };
+      loadDocs();
     }
     checklist = m.doc_checklist || { items: {} };
     // booking tab depends on approval
@@ -294,10 +325,35 @@
     if (approved) loadAreas();
   }
 
+  // ----- profile: phone and e-mail (approved members) -----
+  $("pPhoneSave").onclick = async () => {
+    const r = await api("/api/member/profile", { method: "POST", body: { op: "phone", phone: $("pPhone").value } });
+    if (!r.ok) return say($("pMsg"), errText(r), "bad");
+    member.phone = r.data.phone; $("pPhone").value = r.data.phone;
+    say($("pMsg"), "บันทึกเบอร์โทรศัพท์แล้ว", "ok");
+  };
+  $("pEmailSave").onclick = async () => {
+    const email = $("pEmail").value.trim();
+    const r = await api("/api/member/profile", { method: "POST", body: { op: "email-otp", email } });
+    if (!r.ok) return say($("pMsg"), errText(r), "bad");
+    $("pEmailEdit").hidden = true; $("pEmailOtp").hidden = false; $("pEmailCode").value = ""; $("pEmailCode").focus();
+    say($("pMsg"), "ส่งรหัสยืนยันไปที่ " + email + " แล้ว กรุณากรอกรหัส 6 หลักภายใน 5 นาที", "ok");
+  };
+  $("pEmailCancel").onclick = () => { $("pEmailOtp").hidden = true; $("pEmailEdit").hidden = false; $("pEmail").value = member.email || ""; say($("pMsg"), ""); };
+  $("pEmailConfirm").onclick = async () => {
+    const r = await api("/api/member/profile", { method: "POST", body: { op: "email-confirm", email: $("pEmail").value.trim(), code: $("pEmailCode").value.trim() } });
+    if (!r.ok) return say($("pMsg"), errText(r), "bad");
+    member.email = r.data.email;
+    $("pEmailOtp").hidden = true; $("pEmailEdit").hidden = false; $("pEmail").value = r.data.email;
+    $("sub").textContent = "เข้าสู่ระบบด้วย " + r.data.email;
+    say($("pMsg"), "เปลี่ยนอีเมลเป็น " + r.data.email + " แล้ว ครั้งถัดไปให้เข้าสู่ระบบด้วยอีเมลนี้", "ok");
+  };
+
   $("resubmitBtn").onclick = async () => {
+    if (member && member.status === "needs_fix" && missingRequired(docs).length) return drawMissing();
     const r = await api("/api/member/resubmit", { method: "POST", body: {
       companyName: $("rCompany").value, address: $("rAddress").value, phone: $("rPhone").value,
-      taxId: $("rTaxId").value, docChecklist: readChecklist($("rChecklist")) } });
+      taxId: $("rTaxId").value } });
     if (!r.ok) return say($("msg"), errText(r), "bad");
     say($("msg"), "ส่งกลับเพื่อตรวจใหม่แล้ว", "ok");
     await refresh();
@@ -311,7 +367,13 @@
     docs = r.data.documents || []; canDelete = r.data.canDelete === true;
     drawDocs();
   }
+  function drawMissing() {
+    const miss = missingRequired(docs);
+    $("resubmitBtn").disabled = miss.length > 0;
+    $("rMissing").textContent = miss.length ? "ยังส่งกลับไม่ได้ เอกสารที่มีเครื่องหมาย * ยังไม่ครบ: " + miss.map((x) => x.group).join(" และ ") : "";
+  }
   function drawDocs() {
+    if (member && member.status === "needs_fix") drawMissing();
     renderDocTable({ container: $("docArea"), checklist, docs, canEdit: canDelete, onAdd: addFiles, onDelete: removeDoc,
       onReject: (f, why) => say($("docMsg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad") });
   }
@@ -418,11 +480,23 @@
     const fee = list.reduce((a, t) => a + Number(t.totals.areaFee || 0), 0);
     const dep = list.reduce((a, t) => a + Number(t.totals.deposit || 0), 0);
     box.hidden = false;
-    box.innerHTML = "สรุป " + list.length + " พื้นที่<br>ค่าบริการพื้นที่ (ไม่รวม VAT): <b>" + baht(fee) + "</b> บาท<br>เงินประกันรวม: " + baht(dep) + " บาท";
+    box.innerHTML = "สรุป " + list.length + " พื้นที่<br>ค่าบริการพื้นที่ (ไม่รวม VAT): <b>" + baht(fee) + "</b> บาท<br>เงินประกันรวม (ไม่รวม VAT): <b>" + baht(dep) + "</b> บาท";
   }
 
   $("addArea").onclick = () => { const r = addRow(); r.children[1].focus(); };
   const evPicked = filePicker($("evFiles"), $("evPicked"), (f, why) => say($("msg"), f.name + ": " + (ERR[why] || "ไฟล์นี้ใช้ไม่ได้"), "bad"));
+  // round 7: at least one event layout file is required (new files, or files already on a returned request)
+  let evTouched = false;
+  const evCount = () => evPicked.files().length + ((editing && editing.files) || []).length;
+  function drawEvReq() {
+    const miss = evCount() === 0;
+    $("bookBtn").disabled = miss;
+    $("evBox").classList.toggle("miss", miss && evTouched);
+    $("evWarn").textContent = miss ? "แนบเอกสารแนบ (รูปแบบกิจกรรม) อย่างน้อย 1 ไฟล์ก่อน จึงจะส่งคำขอได้" : "";
+  }
+  $("evFiles").addEventListener("change", () => { evTouched = true; setTimeout(drawEvReq, 0); });
+  $("evPicked").addEventListener("click", (e) => { if (e.target.closest(".dl-remove")) { evTouched = true; setTimeout(drawEvReq, 0); } });
+  drawEvReq();
 
   async function uploadEventFiles(groupCode, files) {
     const failed = [];
@@ -448,6 +522,7 @@
       if (v.startDate < todayBkk()) { say($("msg"), ERR.date_past + " (แถวที่ " + (i + 1) + ")", "bad"); return; }
     }
     if (!rows.length) { say($("msg"), "กรุณาเพิ่มพื้นที่อย่างน้อย 1 พื้นที่", "bad"); return; }
+    if (!evCount()) { evTouched = true; drawEvReq(); say($("msg"), "กรุณาแนบเอกสารแนบ (รูปแบบกิจกรรม) อย่างน้อย 1 ไฟล์", "bad"); return; }
     let r, groupCode;
     if (editing) {
       r = await api("/api/member/bookings", { method: "PATCH", body: { id: editing.id, eventName, ...rowInput(rows[0]) } });
@@ -473,6 +548,7 @@
     $("bookBtn").textContent = "ส่งคำขอจอง";
     $("bookCancel").hidden = true;
     $("preview").hidden = true;
+    evTouched = false; drawEvReq();
   }
   $("bookCancel").onclick = resetBookingForm;
 
@@ -480,7 +556,7 @@
     if (!confirm("ยกเลิกไฟล์ \"" + f.filename + "\" ใช่หรือไม่?")) return;
     const r = await api("/api/member/booking-files", { method: "POST", body: { op: "delete", id: f.id } });
     if (!r.ok) return say($("msg"), errText(r), "bad");
-    editing.files = (editing.files || []).filter((x) => x.id !== f.id); drawExisting();
+    editing.files = (editing.files || []).filter((x) => x.id !== f.id); drawExisting(); evTouched = true; drawEvReq();
     loadBookings();
   }
   function drawExisting() {
@@ -521,7 +597,7 @@
     $("bEvent").value = String(b.event_name || "").replace(/^งาน\s*/, "");
     $("areaRows").replaceChildren(); addRow(b);
     $("addArea").hidden = true;
-    drawExisting();
+    drawExisting(); drawEvReq();
     $("bookBtn").textContent = "บันทึกการแก้ไขแล้วส่งใหม่";
     $("bookCancel").hidden = false;
     $("bookingForm").scrollIntoView({ behavior: "smooth", block: "start" });

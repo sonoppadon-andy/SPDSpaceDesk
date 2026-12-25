@@ -19,6 +19,9 @@ import executiveBookings from "../lib/handlers/executive-bookings.js";
 import executiveBookingDecide from "../lib/handlers/executive-booking-decide.js";
 import executiveReport from "../lib/handlers/executive-report.js";
 import executiveDashboard from "../lib/handlers/executive-dashboard.js";
+import marketingGroupDecide from "../lib/handlers/marketing-group-decide.js";
+import marketingBookingFiles from "../lib/handlers/marketing-booking-files.js";
+import staffReport from "../lib/handlers/staff-report.js";
 import { json } from "../lib/http.js";
 
 const ROUTES = {
@@ -42,6 +45,9 @@ const ROUTES = {
   "executive-booking-decide": executiveBookingDecide,
   "executive-report": executiveReport,
   "executive-dashboard": executiveDashboard,
+  "marketing-group-decide": marketingGroupDecide,
+  "marketing-booking-files": marketingBookingFiles,
+  "staff-report": staffReport,
 };
 
 export default function handler(req, res) {
